@@ -1,0 +1,94 @@
+/* Dashboard — mesmas cores dos PDFs (verde-petróleo) */
+:root {
+  --dash-principal: #0b4a55;
+  --dash-destaque: #1a808c;
+  --dash-gasto: #c77700;
+  --dash-negativo: #b3261e;
+  --dash-borda: #c8d6d8;
+}
+
+.dash-titulo { color: var(--dash-principal); font-weight: 700; }
+
+.dash-btn {
+  background: var(--dash-principal);
+  color: #fff;
+  font-weight: 600;
+}
+.dash-btn:hover, .dash-btn:focus { background: var(--dash-destaque); color: #fff; }
+
+/* seletor de mês */
+.dash-mes {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid var(--dash-borda);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-weight: 600;
+  color: var(--dash-principal);
+  min-width: 220px;
+  justify-content: space-between;
+}
+.dash-mes #mesAtualTexto { cursor: pointer; flex: 1; text-align: center; }
+.dash-seta {
+  border: none;
+  background: none;
+  color: var(--dash-destaque);
+  font-size: 14px;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.dash-seta:hover { color: var(--dash-principal); }
+/* o input de mês fica escondido embaixo do texto: clicar no nome do mês abre o calendário */
+.dash-input-mes {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* cartões */
+.dash-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 1200px) { .dash-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 768px)  { .dash-cards { grid-template-columns: 1fr; } }
+
+.dash-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 18px 18px 16px;
+  border-top: 5px solid var(--dash-destaque);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+}
+.dash-card-gasto { border-top-color: var(--dash-gasto); }
+.dash-card-lucro {
+  background: var(--dash-principal);
+  border-top-color: #1e7d32;
+  color: #fff;
+}
+.dash-card-lucro.negativo { background: var(--dash-negativo); border-top-color: #7a1712; }
+
+.dash-rotulo {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: #5f5f5f;
+}
+.dash-card-lucro .dash-rotulo, .dash-card-lucro .dash-sub { color: rgba(255, 255, 255, .8); }
+
+.dash-valor { font-size: 24px; font-weight: 700; margin-top: 6px; white-space: nowrap; }
+.dash-sub { font-size: 13px; color: #777; margin-top: 4px; }
+
+/* carregando */
+.dash-carregando .dash-valor { opacity: .35; }
+
+/* lista de meses do relatório */
+#listaMeses label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
