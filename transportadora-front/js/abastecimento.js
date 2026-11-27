@@ -181,6 +181,31 @@ async function filtrarAbastecimentoPorData(event) {
 }
 
 // ===================== PDF do período/filtros (backend) =====================
+// dados fixos do emitente usados no PDF (ainda não estão no banco)
+const EMITENTE_PDF_ABASTECIMENTO = {
+  nome: "ITAMAR ALVES DA SILVA",
+  cnpj: "65.180.219/0001-65",
+  ie: "500109699",
+  endereco: "Travessa Ragalzi, 724 - Jardim Progresso",
+  cidade: "Anastácio/MS - CEP 79210-000",
+  rodape: "Itamar Transporte de Bovinos  ·  CNPJ 65.180.219/0001-65  ·  Anastácio/MS"
+};
+
+const LOGO_PDF_ABASTECIMENTO_URL = "../../img/logo-itamar.jpg";
+
+// carrega uma imagem e devolve em base64 (dataURL) para o jsPDF
+async function carregarLogoAbastecimentoBase64(url) {
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error("Logo não encontrada");
+  const blob = await resp.blob();
+  return new Promise((resolve, reject) => {
+    const leitor = new FileReader();
+    leitor.onload = () => resolve(leitor.result);
+    leitor.onerror = reject;
+    leitor.readAsDataURL(blob);
+  });
+}
+
 window.baixarPdfAbastecimento = async function () {
   const inicio = document.getElementById("dataInicio").value;
   const fim = document.getElementById("dataFim").value;
@@ -209,61 +234,184 @@ window.baixarPdfAbastecimento = async function () {
       return;
     }
 
+    // ===== cores e medidas (A4 paisagem, em pt) — mesmas do PDF de frete =====
+    const COR_PRINCIPAL = [11, 74, 85];
+    const COR_FUNDO = [232, 242, 243];
+    const COR_CINZA = [95, 95, 95];
+    const COR_LINHA = [200, 214, 216];
+
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
-    const larguraPagina = doc.internal.pageSize.getWidth();
-
-    doc.setFontSize(14);
-    doc.setFont(undefined, "bold");
-    doc.text("ABASTECIMENTOS", larguraPagina / 2, 30, { align: "center" });
-
-    const head = [["DATA", "EMPRESA", "NF", "PLACA", "KM ODOMETRO", "LITROS", "VALOR", "DESCONTO", "TOTAL", "MEDIA", "SITUAÇÃO"]];
-
-    let somaTotal = 0;
-    const body = abastecimentos.map(a => {
-      somaTotal += Number(a.total || 0);
-      return [
-        a.data ?? "",
-        a.empresa ? a.empresa.nomeEmpresa : "",
-        a.nf ?? "",
-        a.veiculo ? a.veiculo.placa : "",
-        a.kmOdometro ?? "",
-        a.litros ?? "",
-        `R$ ${formatarBRL(a.valorUni)}`,
-        `R$ ${formatarBRL(a.desconto)}`,
-        `R$ ${formatarBRL(a.total)}`,
-        a.media ?? "",
-        (a.condicao && a.condicao.status ? a.condicao.status : "").toUpperCase()
-      ];
-    });
-
-    doc.autoTable({
-      head: head,
-      body: body,
-      startY: 42,
-      theme: "grid",
-      styles: { fontSize: 8, cellPadding: 3, lineColor: [0, 0, 0], lineWidth: 0.5, textColor: [0, 0, 0], overflow: "linebreak", valign: "middle" },
-      headStyles: { fillColor: [220, 220, 220], textColor: [0, 0, 0], fontStyle: "bold", halign: "center", valign: "middle" },
-      columnStyles: {
-        0: { cellWidth: 62, halign: "center" },
-        2: { cellWidth: 50, halign: "center" },
-        3: { cellWidth: 62, halign: "center" },
-        6: { halign: "right" },
-        7: { halign: "right" },
-        8: { halign: "right" },
-        10: { cellWidth: 70, halign: "center" }
-      }
-    });
-
-    const posY = doc.lastAutoTable.finalY + 20;
-    doc.setFontSize(11);
-    doc.setFont(undefined, "bold");
-    doc.text(`TOTAL = R$ ${formatarBRL(somaTotal)}`, larguraPagina - 40, posY, { align: "right" });
+    const larguraPagina = doc.internal.pageSize.getWidth();   // 842
+    const alturaPagina = doc.internal.pageSize.getHeight();   // 595
+    const margem = 29;
+    const larguraUtil = larguraPagina - margem * 2;
+    const alturaRodape = 18;
 
     const hoje = new Date();
     const dd = String(hoje.getDate()).padStart(2, "0");
     const mm = String(hoje.getMonth() + 1).padStart(2, "0");
     const aaaa = hoje.getFullYear();
+
+    // faixas superior e inferior (desenhadas em todas as páginas)
+    function desenharFaixas() {
+      doc.setFillColor(...COR_PRINCIPAL);
+      doc.rect(0, 0, larguraPagina, 6, "F");
+      doc.rect(0, alturaPagina - alturaRodape, larguraPagina, alturaRodape, "F");
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7);
+      doc.setTextColor(255, 255, 255);
+      doc.text(EMITENTE_PDF_ABASTECIMENTO.rodape, larguraPagina / 2, alturaPagina - 6.5, { align: "center" });
+    }
+
+    // ===== dados da tabela =====
+    const head = [["DATA", "EMPRESA", "NF", "PLACA", "KM ODOMETRO", "LITROS", "VALOR", "DESCONTO", "TOTAL", "MEDIA", "SITUAÇÃO"]];
+    const somaTotal = abastecimentos.reduce((soma, a) => soma + Number(a.total || 0), 0);
+    const body = abastecimentos.map(a => [
+      a.data ?? "",
+      a.empresa ? a.empresa.nomeEmpresa : "",
+      a.nf ?? "",
+      a.veiculo ? a.veiculo.placa : "",
+      a.kmOdometro ?? "",
+      a.litros ?? "",
+      `R$ ${formatarBRL(a.valorUni)}`,
+      `R$ ${formatarBRL(a.desconto)}`,
+      `R$ ${formatarBRL(a.total)}`,
+      a.media ?? "",
+      (a.condicao && a.condicao.status ? a.condicao.status : "").toUpperCase()
+    ]);
+
+    // larguras proporcionais (soma = largura útil)
+    const pesos = [62, 170, 60, 62, 80, 60, 70, 70, 82, 50, 70];
+    const somaPesos = pesos.reduce((a, b) => a + b, 0);
+    const columnStyles = {};
+    pesos.forEach((p, i) => { columnStyles[i] = { cellWidth: (p / somaPesos) * larguraUtil }; });
+    columnStyles[8].fontStyle = "bold";
+
+    const opcoesTabela = (cfg, startY, extras) => Object.assign({
+      head: head,
+      body: body,
+      startY: startY,
+      margin: { left: margem, right: margem, top: 24, bottom: alturaRodape + 14 },
+      theme: "grid",
+      rowPageBreak: "avoid",
+      styles: {
+        font: "helvetica", fontSize: cfg.fonte, cellPadding: cfg.espaco, halign: "center", valign: "middle",
+        textColor: [30, 30, 30], lineColor: COR_PRINCIPAL, lineWidth: 0.4, overflow: "linebreak"
+      },
+      headStyles: { fillColor: COR_PRINCIPAL, textColor: [255, 255, 255], fontStyle: "bold", fontSize: cfg.fonteCab, minCellHeight: cfg.alturaCab },
+      bodyStyles: { fillColor: COR_FUNDO, minCellHeight: cfg.alturaLinha },
+      alternateRowStyles: { fillColor: [245, 250, 250] },
+      columnStyles: columnStyles
+    }, extras);
+
+    // tamanhos da tabela, do maior para o menor
+    const T = {
+      grande: { fonte: 8,   fonteCab: 7.5, espaco: 4,   alturaLinha: 24, alturaCab: 22 },
+      medio:  { fonte: 8,   fonteCab: 7.5, espaco: 3,   alturaLinha: 18, alturaCab: 20 },
+      normal: { fonte: 7.5, fonteCab: 7,   espaco: 2.5, alturaLinha: 0,  alturaCab: 18 },
+      menor:  { fonte: 7,   fonteCab: 6.5, espaco: 2,   alturaLinha: 0,  alturaCab: 16 },
+      minimo: { fonte: 6.5, fonteCab: 6,   espaco: 1.2, alturaLinha: 0,  alturaCab: 14 }  // menor tamanho ainda legível
+    };
+
+    // posição onde a tabela começa, conforme o cabeçalho (normal ou compacto)
+    const inicioTabelaPara = compacto => (compacto ? 80 : 132);
+
+    const alturaBlocos = 66;   // quadro do valor total
+    const limiteTabela = alturaPagina - alturaRodape - 10 - alturaBlocos - 14;
+
+    // escolhe o maior layout que deixa tudo em uma página só, sem passar do menor tamanho legível
+    // (primeiro com o cabeçalho normal, depois com o cabeçalho compacto);
+    // se nem o menor couber, usa o tamanho normal e segue para a 2ª página
+    const candidatos = [
+      { compacto: false, cfg: T.grande },
+      { compacto: false, cfg: T.medio },
+      { compacto: false, cfg: T.normal },
+      { compacto: false, cfg: T.menor },
+      { compacto: true,  cfg: T.normal },
+      { compacto: true,  cfg: T.menor },
+      { compacto: true,  cfg: T.minimo }
+    ];
+    let layout = { compacto: false, cfg: T.normal };
+    for (const c of candidatos) {
+      // testa num PDF rascunho e mede onde a tabela termina
+      const rascunho = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
+      rascunho.autoTable(opcoesTabela(c.cfg, inicioTabelaPara(c.compacto)));
+      if (rascunho.internal.getNumberOfPages() === 1 && rascunho.lastAutoTable.finalY <= limiteTabela) {
+        layout = c;
+        break;
+      }
+    }
+
+    // ===== cabeçalho =====
+    const H = layout.compacto
+      ? { logoY: 13, logoL: 82, logoA: 50, xEmit: 125, yNome: 25, tamNome: 12, yLinhas: [37, 47, 57], tamLinhas: 8,
+          quadroY: 13, quadroA: 46, yTitulo: 33, tamTitulo: 13, yEmissao: 48, ySep: 70 }
+      : { logoY: 18, logoL: 145, logoA: 88, xEmit: 200, yNome: 40, tamNome: 15, yLinhas: [56, 70, 84], tamLinhas: 9.5,
+          quadroY: 20, quadroA: 62, yTitulo: 46, tamTitulo: 14, yEmissao: 64, ySep: 118 };
+
+    try {
+      const logo = await carregarLogoAbastecimentoBase64(LOGO_PDF_ABASTECIMENTO_URL);
+      doc.addImage(logo, "JPEG", margem, H.logoY, H.logoL, H.logoA);
+    } catch (e) {
+      console.warn("Não foi possível carregar a logo do PDF:", e);
+    }
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(H.tamNome);
+    doc.setTextColor(...COR_PRINCIPAL);
+    doc.text(EMITENTE_PDF_ABASTECIMENTO.nome, H.xEmit, H.yNome);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(H.tamLinhas);
+    doc.setTextColor(...COR_CINZA);
+    doc.text(`CNPJ: ${EMITENTE_PDF_ABASTECIMENTO.cnpj}     IE: ${EMITENTE_PDF_ABASTECIMENTO.ie}`, H.xEmit, H.yLinhas[0]);
+    doc.text(EMITENTE_PDF_ABASTECIMENTO.endereco, H.xEmit, H.yLinhas[1]);
+    doc.text(EMITENTE_PDF_ABASTECIMENTO.cidade, H.xEmit, H.yLinhas[2]);
+
+    // quadro "RELATÓRIO DE ABASTECIMENTO"
+    const larguraQuadro = 250;
+    const xQuadro = larguraPagina - margem - larguraQuadro;
+    doc.setFillColor(...COR_PRINCIPAL);
+    doc.roundedRect(xQuadro, H.quadroY, larguraQuadro, H.quadroA, 5, 5, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(H.tamTitulo);
+    doc.text("RELATÓRIO DE ABASTECIMENTO", xQuadro + larguraQuadro / 2, H.yTitulo, { align: "center" });
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.text(`Emissão: ${dd}/${mm}/${aaaa}`, xQuadro + larguraQuadro / 2, H.yEmissao, { align: "center" });
+
+    // linha separadora
+    doc.setDrawColor(...COR_LINHA);
+    doc.setLineWidth(0.8);
+    doc.line(margem, H.ySep, larguraPagina - margem, H.ySep);
+
+    // ===== tabela de abastecimentos =====
+    doc.autoTable(opcoesTabela(layout.cfg, inicioTabelaPara(layout.compacto), { didDrawPage: desenharFaixas }));
+
+    // ===== quadro do valor total =====
+    // (só vai para outra página quando a tabela não coube em uma)
+    let yBlocos = doc.lastAutoTable.finalY + 14;
+    if (yBlocos + alturaBlocos > alturaPagina - alturaRodape - 10) {
+      doc.addPage();
+      desenharFaixas();
+      yBlocos = 30;
+    }
+
+    const larguraTotal = 250;
+    const xTotal = larguraPagina - margem - larguraTotal;
+    const yTotal = yBlocos - 1;
+    doc.setFillColor(...COR_PRINCIPAL);
+    doc.roundedRect(xTotal, yTotal, larguraTotal, 64, 5, 5, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.text("VALOR TOTAL DOS ABASTECIMENTOS", xTotal + larguraTotal / 2, yTotal + 20, { align: "center" });
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(21);
+    doc.text(`R$ ${formatarBRL(somaTotal)}`, xTotal + larguraTotal / 2, yTotal + 47, { align: "center" });
+
     doc.save(`ABASTECIMENTOS_${dd}_${mm}_${aaaa}.pdf`);
 
   } catch (error) {
