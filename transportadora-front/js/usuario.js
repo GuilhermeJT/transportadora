@@ -14,7 +14,7 @@ async function cadastrarUsuario(event) {
 
   if (response.ok) {
     alert("Usuário cadastrado com sucesso!");
-    window.location.href = "cadastro_usuario.html"; // redireciona para listagem
+    window.location.href = "listar_usuario.html"; // redireciona para listagem
   } else {
     alert("Erro ao cadastrar usuário. Verifique os dados e tente novamente.");
   }
