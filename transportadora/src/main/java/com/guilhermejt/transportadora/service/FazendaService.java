@@ -1,6 +1,7 @@
 package com.guilhermejt.transportadora.service;
 
 
+import com.guilhermejt.transportadora.exception.NaoEncontradoException;
 import com.guilhermejt.transportadora.model.Fazenda;
 import com.guilhermejt.transportadora.repository.FazendaRepository;
 import org.springframework.stereotype.Service;
@@ -24,7 +25,7 @@ public class FazendaService {
     }
 
     public Fazenda getFazenda(Integer id){
-        return repository.findById(id).orElseThrow(() -> new RuntimeException("Fazenda não encontrada"));
+        return repository.findById(id).orElseThrow(() -> new NaoEncontradoException("Fazenda não encontrada"));
     }
 
     public void deleteFazenda(Integer id){
@@ -32,7 +33,7 @@ public class FazendaService {
     }
 
     public Fazenda updateFazenda(Integer id, Fazenda dadosNovos){
-        Fazenda faz = repository.findById(id).orElseThrow(() -> new RuntimeException("Fazenda não encontrada"));
+        Fazenda faz = repository.findById(id).orElseThrow(() -> new NaoEncontradoException("Fazenda não encontrada"));
 
         if(dadosNovos.getNome_fazenda() != null){
             faz.setNome_fazenda(dadosNovos.getNome_fazenda());

@@ -1,6 +1,7 @@
 package com.guilhermejt.transportadora.service;
 
 
+import com.guilhermejt.transportadora.exception.NaoEncontradoException;
 import com.guilhermejt.transportadora.model.Municipio;
 import com.guilhermejt.transportadora.repository.MunicipioRepository;
 import org.springframework.stereotype.Service;
@@ -25,7 +26,7 @@ public class MunicipioService {
     }
 
     public Municipio buscarMunicipio(Integer id){
-        return repository.findById(id).orElseThrow(() -> new RuntimeException("Municipo não encontrado"));
+        return repository.findById(id).orElseThrow(() -> new NaoEncontradoException("Municipo não encontrado"));
 
     }
 
@@ -34,7 +35,7 @@ public class MunicipioService {
     }
 
     public void atualizarMunicipio(Integer id, Municipio dadosNovos){
-        Municipio municipio = repository.findById(id).orElseThrow(() -> new RuntimeException("Municipo não encontrado"));
+        Municipio municipio = repository.findById(id).orElseThrow(() -> new NaoEncontradoException("Municipo não encontrado"));
 
         if(dadosNovos.getNome() != null){
             municipio.setNome(dadosNovos.getNome());

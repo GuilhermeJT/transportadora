@@ -1,6 +1,7 @@
 package com.guilhermejt.transportadora.service;
 
 
+import com.guilhermejt.transportadora.exception.NaoEncontradoException;
 import com.guilhermejt.transportadora.model.Empresa;
 import com.guilhermejt.transportadora.repository.EmpresaRepository;
 import org.springframework.stereotype.Service;
@@ -27,7 +28,7 @@ public class EmpresaService {
     }
 
     public Empresa getEmpresa(Integer id){
-        return repository.findById(id).orElseThrow(() -> new RuntimeException("Empresa não encontrado"));
+        return repository.findById(id).orElseThrow(() -> new NaoEncontradoException("Empresa não encontrado"));
     }
 
     public void excluirEmpresa(Integer id){
@@ -35,7 +36,7 @@ public class EmpresaService {
     }
 
     public void atualizarEmpresa(Integer id, Empresa dadosNovos){
-        Empresa empresa = repository.findById(id).orElseThrow(() -> new RuntimeException("Empresa não encontrado"));
+        Empresa empresa = repository.findById(id).orElseThrow(() -> new NaoEncontradoException("Empresa não encontrado"));
 
         if(dadosNovos.getCnpj() != null){
             empresa.setCnpj(dadosNovos.getCnpj());

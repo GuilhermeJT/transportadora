@@ -194,7 +194,7 @@ async function filtrarViagensPorData(event) {
         <td>${a.destino ? a.destino.nome_fazenda : "Sem fazenda"}</td>
         <td>${a.quantidadeAnimais}</td>
         <td>${a.dataEmbarque}</td>
-        <td>${a.km}</td>
+        <td>${formatarKm(a.km)}</td>
         <td>${a.valorPorKm}</td>
         <td>${a.valorGastoPedagio}</td>
         <td>${a.adiantamento}</td>
@@ -264,7 +264,7 @@ async function updateViagem(event) {
   if (quantidadeAnimais) payload.quantidadeAnimais = parseInt(quantidadeAnimais);
   if (data) payload.dataEmbarque = data;
   if (dataDesem) payload.dataDesembarque = dataDesem;
-  if (kmPercorrido) payload.km = parseInt(kmPercorrido);
+  if (kmPercorrido) payload.km = parseFloat(kmPercorrido);
   if (valorPorKm) payload.valorPorKm = parseFloat(valorPorKm);
   if (valorGastoPedagio) payload.valorGastoPedagio = parseFloat(valorGastoPedagio);
   if (adiantamento) payload.adiantamento = parseFloat(adiantamento);
@@ -302,6 +302,12 @@ async function updateViagem(event) {
 // formata número no padrão R$ brasileiro (1.234,56)
 function formatarBRL(valor) {
   return Number(valor || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// km com vírgula só quando é quebrado (250 ou 250,5)
+function formatarKm(km) {
+  if (km == null) return "";
+  return Number(km).toLocaleString("pt-BR", { maximumFractionDigits: 2, useGrouping: false });
 }
 
 function badgeCondicao(condicao) {
@@ -352,7 +358,7 @@ async function carregarViagensLista() {
         <td>${a.destino ? a.destino.nome_fazenda : "Sem fazenda"}</td>
         <td>${a.quantidadeAnimais}</td>
         <td>${a.dataEmbarque}</td>
-        <td>${a.km}</td>
+        <td>${formatarKm(a.km)}</td>
         <td>${a.valorPorKm}</td>
         <td>${a.valorGastoPedagio}</td>
         <td>${a.adiantamento}</td>
@@ -523,7 +529,7 @@ window.baixarPdfViagens = async function () {
       v.quantidadeAnimais ?? "",
       v.dataEmbarque ?? "",
       v.dataDesembarque ?? "",
-      v.km ?? "",
+      formatarKm(v.km),
       `R$ ${formatarBRL(v.valorPorKm)}`,
       `R$ ${formatarBRL(v.valorGastoPedagio)}`,
       `R$ ${formatarBRL(v.adiantamento)}`,

@@ -1,5 +1,6 @@
 package com.guilhermejt.transportadora.service;
 
+import com.guilhermejt.transportadora.exception.NaoEncontradoException;
 import com.guilhermejt.transportadora.model.Veiculo;
 import com.guilhermejt.transportadora.repository.VeiculoRepository;
 import org.springframework.stereotype.Service;
@@ -25,7 +26,7 @@ public class VeiculoService {
     }
 
     public Veiculo buscarVeiculo(Integer id){
-        return repository.findById(id).orElseThrow(() -> new RuntimeException("Veiculo não encontrado"));
+        return repository.findById(id).orElseThrow(() -> new NaoEncontradoException("Veiculo não encontrado"));
     }
 
     public void excluirVeiculo(Integer id){
@@ -33,7 +34,7 @@ public class VeiculoService {
     }
 
     public void atualizarVeiculo(Integer id, Veiculo dadosNovos){
-        Veiculo veiculo = repository.findById(id).orElseThrow(() -> new RuntimeException("Veiculo não encontrado"));
+        Veiculo veiculo = repository.findById(id).orElseThrow(() -> new NaoEncontradoException("Veiculo não encontrado"));
 
         if(dadosNovos.getModelo() != null){
             veiculo.setModelo(dadosNovos.getModelo());

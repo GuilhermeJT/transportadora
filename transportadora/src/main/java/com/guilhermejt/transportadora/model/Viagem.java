@@ -54,7 +54,7 @@ public class Viagem {
     @JsonFormat(pattern = "dd/MM/yyyy")
     private LocalDate dataDesembarque;
 
-    private Integer km;
+    private BigDecimal km;
 
     private BigDecimal valorPorKm;
 
@@ -73,7 +73,7 @@ public class Viagem {
     public void calcularTotal(){
 
         BigDecimal valorKm = valorPorKm != null ? valorPorKm : BigDecimal.ZERO;
-        BigDecimal kmValue = km != null ? BigDecimal.valueOf(km) : BigDecimal.ZERO;
+        BigDecimal kmValue = km != null ? km : BigDecimal.ZERO;
         BigDecimal pedagio = valorGastoPedagio != null ? valorGastoPedagio : BigDecimal.ZERO;
         BigDecimal adiant = adiantamento != null ? adiantamento : BigDecimal.ZERO;
 

@@ -1,10 +1,12 @@
 package com.guilhermejt.transportadora.service;
 
 
+import com.guilhermejt.transportadora.exception.NaoEncontradoException;
 import com.guilhermejt.transportadora.model.Viagem;
 import com.guilhermejt.transportadora.repository.ViagemRepository;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.domain.Sort;
@@ -33,7 +35,7 @@ public class ViagemService {
     }
 
     public Viagem getViagem(Integer id){
-        return repository.findById(id).orElseThrow(() -> new RuntimeException("Viagem não encontrada"));
+        return repository.findById(id).orElseThrow(() -> new NaoEncontradoException("Viagem não encontrada"));
     }
 
     public void deleteViagem(Integer id){
@@ -42,7 +44,14 @@ public class ViagemService {
 
     public Viagem updateViagem(Integer id, Viagem dadosNovos){
         Viagem viagem = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Viagem não encontrada"));
+                .orElseThrow(() -> new NaoEncontradoException("Viagem não encontrada"));
+
+        // conferido antes de copiar os dados novos
+        boolean refazerTotal = viagem.getTotal() == null
+                || mudou(viagem.getKm(), dadosNovos.getKm())
+                || mudou(viagem.getValorPorKm(), dadosNovos.getValorPorKm())
+                || mudou(viagem.getValorGastoPedagio(), dadosNovos.getValorGastoPedagio())
+                || mudou(viagem.getAdiantamento(), dadosNovos.getAdiantamento());
 
         if(dadosNovos.getResponsavel() != null){
             viagem.setResponsavel(dadosNovos.getResponsavel());
@@ -100,8 +109,19 @@ public class ViagemService {
             viagem.setCondicao(dadosNovos.getCondicao());
         }
         
-        viagem.calcularTotal();
+        // o R$/km fica guardado com 2 casas: refazer a conta sem necessidade mudaria o total combinado
+        if(refazerTotal){
+            viagem.calcularTotal();
+        }
 
         return repository.save(viagem);
+    }
+
+    // valor não enviado (null) não é mudança; 250 e 250.00 são iguais; vazio no banco conta como zero
+    private boolean mudou(BigDecimal atual, BigDecimal novo){
+        if(novo == null){
+            return false;
+        }
+        return novo.compareTo(atual != null ? atual : BigDecimal.ZERO) != 0;
     }
 }

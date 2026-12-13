@@ -32,12 +32,11 @@ function linhaAbastecimento(a) {
     <td>${a.empresa ? a.empresa.nomeEmpresa : "sem empresa"}</td>
     <td>${a.nf}</td>
     <td>${a.veiculo ? a.veiculo.placa : "sem placa"}</td>
-    <td>${a.kmOdometro}</td>
+    <td>${a.kmOdometro ?? ""}</td>
     <td>${a.litros}</td>
     <td>${a.valorUni}</td>
     <td>${a.desconto}</td>
     <td>${a.total}</td>
-    <td>${a.media}</td>
     <td class="text-center">${badgeCondicao(a.condicao)}</td>
     <td class="text-center">
       <button class="btn btn-sm btn-warning me-2" onclick="window.editarAbastecimento(${a.id})">Editar</button>
@@ -108,7 +107,7 @@ async function carregarAbastecimentoLista() {
     if (abastecimento.length === 0) {
       tabela.innerHTML = `
         <tr>
-          <td colspan="12" class="text-center text-muted">
+          <td colspan="11" class="text-center text-muted">
             Nenhum abastecimentos cadastrada.
           </td>
         </tr>
@@ -165,7 +164,7 @@ async function filtrarAbastecimentoPorData(event) {
     if (abastecimento.length === 0) {
       tabela.innerHTML = `
         <tr>
-          <td colspan="12" class="text-center text-muted">
+          <td colspan="11" class="text-center text-muted">
             Nenhum abastecimento no intervalo informado.
           </td>
         </tr>
@@ -265,7 +264,7 @@ window.baixarPdfAbastecimento = async function () {
     }
 
     // ===== dados da tabela =====
-    const head = [["DATA", "EMPRESA", "NF", "PLACA", "KM ODOMETRO", "LITROS", "VALOR", "DESCONTO", "TOTAL", "MEDIA", "SITUAÇÃO"]];
+    const head = [["DATA", "EMPRESA", "NF", "PLACA", "KM ODOMETRO", "LITROS", "VALOR", "DESCONTO", "TOTAL", "SITUAÇÃO"]];
     const somaTotal = abastecimentos.reduce((soma, a) => soma + Number(a.total || 0), 0);
     const body = abastecimentos.map(a => [
       a.data ?? "",
@@ -277,12 +276,11 @@ window.baixarPdfAbastecimento = async function () {
       `R$ ${formatarBRL(a.valorUni)}`,
       `R$ ${formatarBRL(a.desconto)}`,
       `R$ ${formatarBRL(a.total)}`,
-      a.media ?? "",
       (a.condicao && a.condicao.status ? a.condicao.status : "").toUpperCase()
     ]);
 
     // larguras proporcionais (soma = largura útil)
-    const pesos = [62, 170, 60, 62, 80, 60, 70, 70, 82, 50, 70];
+    const pesos = [62, 170, 60, 62, 80, 60, 70, 70, 82, 70];
     const somaPesos = pesos.reduce((a, b) => a + b, 0);
     const columnStyles = {};
     pesos.forEach((p, i) => { columnStyles[i] = { cellWidth: (p / somaPesos) * larguraUtil }; });
@@ -449,7 +447,7 @@ window.baixarExcelAbastecimento = async function () {
       return;
     }
 
-    const head = ["DATA", "EMPRESA", "NF", "PLACA", "KM ODOMETRO", "LITROS", "VALOR", "DESCONTO", "TOTAL", "MEDIA", "SITUAÇÃO"];
+    const head = ["DATA", "EMPRESA", "NF", "PLACA", "KM ODOMETRO", "LITROS", "VALOR", "DESCONTO", "TOTAL", "SITUAÇÃO"];
 
     let somaTotal = 0;
     const body = abastecimentos.map(a => {
@@ -464,7 +462,6 @@ window.baixarExcelAbastecimento = async function () {
         Number(a.valorUni || 0),
         Number(a.desconto || 0),
         Number(a.total || 0),
-        a.media ?? "",
         (a.condicao && a.condicao.status ? a.condicao.status : "").toUpperCase()
       ];
     });
@@ -613,9 +610,19 @@ async function carregarAbastecimento() {
 
 
 
+// Editar abastecimento: popula os selects (assíncrono) e SÓ DEPOIS preenche os dados
+async function initEditarAbastecimento() {
+  await Promise.all([
+    carregarVeiculos('selectVeiculo'),
+    carregarEmpresas('selectEmpresa'),
+    carregarCondicoes('selectCondicao')
+  ]);
+
+  await carregarAbastecimento();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   carregarAbastecimentoLista();
-  carregarAbastecimento();
 
   const btnFiltrar = document.getElementById("btnFiltrar");
   if (btnFiltrar) btnFiltrar.addEventListener("click", filtrarAbastecimentoPorData);

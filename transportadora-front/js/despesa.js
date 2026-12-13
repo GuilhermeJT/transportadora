@@ -510,8 +510,8 @@ async function carregarDespesa() {
     if (d.motorista) document.getElementById("selectMotorista").value = d.motorista.id;
     if (d.descricao) document.getElementById("descricao").value = d.descricao;
     if (d.empresa) document.getElementById("selectEmpresa").value = d.empresa.id;
-    if (d.nf) document.getElementById("nf").value = d.nf;
-    if (d.valor) document.getElementById("valorDespesa").value = d.valor;
+    if (d.nf != null) document.getElementById("nf").value = d.nf;
+    if (d.valor != null) document.getElementById("valorDespesa").value = d.valor;
     if (d.condicao) document.getElementById("selectCondicao").value = d.condicao.id;
 
   } catch (error) {
@@ -543,8 +543,8 @@ async function updateDespesa(event) {
   const motorista = document.getElementById("selectMotorista").value;
   const descricao = document.getElementById("descricao").value;
   const empresa = document.getElementById("selectEmpresa").value;
-  const nf = Number(document.getElementById("nf").value);
-  const valor = Number(document.getElementById("valorDespesa").value);
+  const nf = document.getElementById("nf").value.trim();
+  const valor = document.getElementById("valorDespesa").value;
   const condicao = document.getElementById("selectCondicao").value;
 
   const payload = {};
@@ -553,8 +553,8 @@ async function updateDespesa(event) {
   if (motorista) payload.motorista = { id: motorista };
   if (descricao) payload.descricao = descricao;
   if (empresa) payload.empresa = { id: empresa };
-  if (nf) payload.nf = nf;
-  if (valor) payload.valor = valor;
+  if (nf !== "") payload.nf = Number(nf);
+  if (valor !== "") payload.valor = Number(valor);
   if (condicao) payload.condicao = { id: condicao };
 
   try {

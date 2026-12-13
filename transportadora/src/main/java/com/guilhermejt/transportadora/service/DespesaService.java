@@ -1,6 +1,7 @@
 package com.guilhermejt.transportadora.service;
 
 
+import com.guilhermejt.transportadora.exception.NaoEncontradoException;
 import com.guilhermejt.transportadora.model.Despesa;
 import com.guilhermejt.transportadora.repository.DespesaRepository;
 import org.springframework.stereotype.Service;
@@ -32,7 +33,7 @@ public class DespesaService {
     }
 
     public Despesa getDespesa(Integer id){
-        return repository.findById(id).orElseThrow(()-> new RuntimeException("Despesa não encontrada")) ;
+        return repository.findById(id).orElseThrow(()-> new NaoEncontradoException("Despesa não encontrada")) ;
     }
 
     public void deletarDespesa(Integer id){
@@ -40,7 +41,7 @@ public class DespesaService {
     }
 
     public Despesa updateDespesa(Integer id, Despesa dadosNovos){
-        Despesa des = repository.findById(id).orElseThrow(()-> new RuntimeException("Despesa não encontrada"));
+        Despesa des = repository.findById(id).orElseThrow(()-> new NaoEncontradoException("Despesa não encontrada"));
 
         if(dadosNovos.getDataDespesa() != null){
             des.setDataDespesa(dadosNovos.getDataDespesa());

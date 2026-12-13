@@ -1,5 +1,6 @@
 package com.guilhermejt.transportadora.service;
 
+import com.guilhermejt.transportadora.exception.NaoEncontradoException;
 import com.guilhermejt.transportadora.model.Pessoa;
 import com.guilhermejt.transportadora.repository.PessoaRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -29,7 +30,7 @@ public class PessoaService {
 
     public Pessoa buscarUsuarioId(Integer id){
         return repository.findById(id).orElseThrow(
-                () -> new RuntimeException("Usuário não encontrado")
+                () -> new NaoEncontradoException("Usuário não encontrado")
         );
     }
 
@@ -38,7 +39,7 @@ public class PessoaService {
     }
 
     public void atualizarUsuario(Integer id, Pessoa novosDados){
-        Pessoa pessoa = repository.findById(id).orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+        Pessoa pessoa = repository.findById(id).orElseThrow(() -> new NaoEncontradoException("Usuário não encontrado"));
 
         if(novosDados.getNome() != null){
             pessoa.setNome(novosDados.getNome());

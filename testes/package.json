@@ -1,0 +1,14 @@
+{
+  "name": "transportadora-testes",
+  "private": true,
+  "description": "Testes do front (unitários) e de ponta a ponta (E2E). Rode tudo com ../testar.sh",
+  "scripts": {
+    "unitarios": "node --test \"unitarios/*.test.js\"",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "pdfjs-dist": "^6.5.438",
+    "xlsx": "^0.18.5"
+  }
+}

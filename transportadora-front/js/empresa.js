@@ -37,6 +37,7 @@ async function carregarEmpresas(selectId) {
 
     const empresas = await response.json();
 
+    const escolhido = select.value; // se a lista recarregar, mantém o que já estava escolhido
     select.innerHTML = '<option value="">Selecione...</option>';
 
     empresas.forEach(empresa => {
@@ -45,6 +46,7 @@ async function carregarEmpresas(selectId) {
       option.textContent = empresa.nomeEmpresa;
       select.appendChild(option);
     });
+    select.value = escolhido;
 
   } catch (error) {
     console.error("Erro:", error);

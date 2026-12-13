@@ -5,13 +5,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.util.Optional;
 import java.time.LocalDate;
 import java.util.List;
 
 
 public interface AbastecimentoRepository extends JpaRepository<Abastecimento, Integer> {
-    Optional<Abastecimento> findTopByVeiculoIdOrderByDataDescIdDesc(Integer veiculoId);
 
     @Query("""
         SELECT a FROM Abastecimento a

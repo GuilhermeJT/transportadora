@@ -6,7 +6,6 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 
 @Getter
@@ -46,25 +45,12 @@ public class Abastecimento {
 
     private BigDecimal total;
 
-    private double media;
-
     public void calcularTotal(){
+        BigDecimal descontoValor = desconto != null ? desconto : BigDecimal.ZERO;
+
         this.total = litros
                 .multiply(valorUni)
-                .subtract(desconto);
-    }
-
-    public void calcularMedia(Double kmAnterior){
-        if(kmAnterior == null || litros == null || litros.doubleValue() == 0){
-            this.media = 0.0;
-            return;
-        }
-
-        double resultado = (kmOdometro - kmAnterior) / litros.doubleValue();
-
-        this.media = BigDecimal.valueOf(resultado)
-                .setScale(2, RoundingMode.HALF_UP)
-                .doubleValue();
+                .subtract(descontoValor);
     }
 
     @ManyToOne

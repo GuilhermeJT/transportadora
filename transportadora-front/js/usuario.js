@@ -89,6 +89,7 @@ async function carregarDonos(selectId) {
 
     const usuarios = await response.json();
 
+    const escolhido = select.value; // se a lista recarregar, mantém o que já estava escolhido
     select.innerHTML = '<option value="">Selecione...</option>';
 
     usuarios.forEach(u => {
@@ -97,6 +98,7 @@ async function carregarDonos(selectId) {
       option.textContent = u.nome;
       select.appendChild(option);
     });
+    select.value = escolhido;
   } catch (error) {
     console.error("Erro:", error);
     alert("Não foi possível carregar os donos.");
