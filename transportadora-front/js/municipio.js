@@ -136,10 +136,7 @@ async function carregarMunicipiosLista() {
         <td>${a.id}</td>
         <td>${a.nome}</td>
         <td>${a.estado}</td>
-        <td class="text-center">
-          <button class="btn btn-sm btn-warning me-2" onclick="window.editarMunicipio(${a.id})">Editar</button>
-          <button class="btn btn-sm btn-danger" onclick="window.deletarMunicipio(${a.id})">Excluir</button>
-        </td>
+        ${acoesDaLista("Municipio", a.id)}
       `;
 
       tabela.appendChild(tr);

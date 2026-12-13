@@ -24,10 +24,11 @@ public class ViagemService {
         return repository.save(viagem);
     }
 
-    public List<Viagem> filtroViagens(LocalDate inicio, LocalDate fim, String motorista, String placa){
+    public List<Viagem> filtroViagens(LocalDate inicio, LocalDate fim, String motorista, String placa, String responsavel){
         String m = (motorista != null) ? motorista.trim() : "";
         String p = (placa != null) ? placa.trim() : "";
-        return repository.filtrar(inicio, fim, m, p);
+        String r = (responsavel != null) ? responsavel.trim() : "";
+        return repository.filtrar(inicio, fim, m, p, r);
     }
 
     public List<Viagem> getViagens(){

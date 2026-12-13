@@ -30,8 +30,9 @@ public class ViagemController {
             @RequestParam LocalDate inicio,
             @RequestParam LocalDate fim,
             @RequestParam(required = false) String motorista,
-            @RequestParam(required = false) String placa){
-        return ResponseEntity.ok(service.filtroViagens(inicio, fim, motorista, placa));
+            @RequestParam(required = false) String placa,
+            @RequestParam(required = false) String responsavel){
+        return ResponseEntity.ok(service.filtroViagens(inicio, fim, motorista, placa, responsavel));
     }
 
     @GetMapping

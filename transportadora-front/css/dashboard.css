@@ -7,6 +7,11 @@
   --dash-borda: #c8d6d8;
 }
 
+/* mesmas medidas das outras telas (padrao.css) */
+.dash-pagina { padding: 18px 24px; }
+.dash-topo { margin-bottom: 14px; }
+h1.dash-titulo { margin: 0; font-size: 1.6rem; line-height: 38px; }
+
 .dash-titulo { color: var(--dash-principal); font-weight: 700; }
 
 .dash-btn {
@@ -92,3 +97,5 @@
 
 /* lista de meses do relatório */
 #listaMeses label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+.modal .form-check-input:checked { background-color: var(--dash-principal); border-color: var(--dash-principal); }
+.modal a { color: var(--dash-destaque); }

@@ -159,10 +159,7 @@ async function carregarFazendasLista() {
         <td>${a.nome_fazenda}</td>
         <td>${a.dono ? a.dono.nome : "Sem dono"}</td>
         <td>${a.municipio ? a.municipio.nome : "Sem município"}</td>
-        <td class="text-center">
-          <button class="btn btn-sm btn-warning me-2" onclick="window.editarFazenda(${a.id})">Editar</button>
-          <button class="btn btn-sm btn-danger" onclick="window.deletarFazenda(${a.id})">Excluir</button>
-        </td>
+        ${acoesDaLista("Fazenda", a.id)}
       `;
 
       tabela.appendChild(tr);

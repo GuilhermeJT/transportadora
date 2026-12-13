@@ -1,4 +1,5 @@
 const { test, expect } = require("./apoio/teste");
+const { baixar, lerPdf, lerExcel } = require("./apoio/arquivos");
 
 const LISTA = "/pages/viagem/listar_viagem.html";
 const linhas = page => page.locator("#tabelaViagens tr");
@@ -25,7 +26,7 @@ test("cadastra uma viagem com km quebrado e ela aparece na lista", async ({ page
   await expect(page).toHaveURL(/listar_viagem/);
   expect(avisos[0]).toMatch(/sucesso/i);
   await expect(linhas(page)).toHaveCount(1);
-  for (const texto of ["CLIENTE BOI GORDO", "ITAMAR", "HSI-0965", "SANTA FÉ", "BOA VISTA", "05/11/2026", "250,5", "2555", "PENDENTE"]) {
+  for (const texto of ["CLIENTE BOI GORDO", "ITAMAR", "HSI-0965", "SANTA FÉ", "BOA VISTA", "05/11/2026", "250,5", "2.555,00", "PENDENTE"]) {
     await expect(linhas(page).first()).toContainText(texto);
   }
 });
@@ -148,4 +149,121 @@ test("filtro recusa período vazio ou invertido", async ({ page, avisos }) => {
   await page.fill("#dataFim", "2026-11-01");
   await page.click("#btnFiltrar");
   expect(avisos.at(-1)).toMatch(/não pode ser maior/);
+});
+
+test.describe("filtro por responsável", () => {
+  test.beforeEach(async ({ page, dados }) => {
+    const caiman = await dados.api("POST", "/usuario", { nome: "CAIMAN" })
+      .then(() => dados.api("GET", "/usuario")).then(l => l.find(p => p.nome === "CAIMAN"));
+    await dados.viagem();
+    await dados.viagem({ responsavel: { id: caiman.id }, km: 100, dataEmbarque: "10/11/2026" });
+    await dados.viagem({ responsavel: { id: caiman.id }, km: 100, dataEmbarque: "12/11/2026" });
+    await page.goto(LISTA);
+    await expect(linhas(page)).toHaveCount(3);
+  });
+
+  const filtrar = async page => {
+    await page.fill("#dataInicio", "2026-11-01");
+    await page.fill("#dataFim", "2026-11-30");
+    await page.fill("#filtroResponsavel", "caiman");
+  };
+
+  test("vale para a lista e o faturamento, e limpar volta tudo", async ({ page }) => {
+    await filtrar(page);
+    await page.click("#btnFiltrar");
+    await expect(linhas(page)).toHaveCount(2);
+    for (const i of [0, 1]) await expect(linhas(page).nth(i)).toContainText("CAIMAN");
+    await expect(page.locator("#faturamentoViagens")).toHaveText("Faturamento Viagens: R$ 2.100,00");
+    await page.click("#btnLimpar");
+    await expect(page.locator("#filtroResponsavel")).toHaveValue("");
+    await expect(linhas(page)).toHaveCount(3);
+  });
+
+  test("vale para o PDF e o Excel", async ({ page }) => {
+    await filtrar(page);
+    const pdf = await lerPdf((await baixar(page, () => page.click("#btnPdf"))).conteudo);
+    expect(pdf.texto).toContain("CAIMAN");
+    expect(pdf.texto).toContain("R$ 2.100,00");
+    expect(pdf.texto).not.toContain("CLIENTE BOI GORDO");
+    const excel = lerExcel((await baixar(page, () => page.click("#btnExcel"))).conteudo);
+    expect(excel.at(-1).slice(0, 2)).toEqual(["TOTAL", 2100]);
+  });
+
+  test("sugere cada responsável das viagens uma vez, em ordem", async ({ page }) => {
+    const nomes = () => page.locator("#listaResponsaveis option").evaluateAll(os => os.map(o => o.value));
+    expect(await nomes()).toEqual(["CAIMAN", "CLIENTE BOI GORDO"]);
+  });
+});
+
+test("valores da lista no padrão brasileiro, antes e depois de filtrar", async ({ page, dados }) => {
+  await dados.viagem({ valorPorKm: 11.06, valorGastoPedagio: 187.2, adiantamento: 1000 });
+  await page.goto(LISTA);
+  const conferir = async () => {
+    const celulas = await linhas(page).first().locator("td").allInnerTexts();
+    expect(celulas.slice(8, 13)).toEqual(["250", "11,06", "187,20", "1.000,00", "1.952,20"]);
+  };
+  await expect(linhas(page)).toContainText("CLIENTE");
+  await conferir();
+  await page.fill("#dataInicio", "2026-11-01");
+  await page.fill("#dataFim", "2026-11-30");
+  await page.click("#btnFiltrar");
+  await expect(page.locator("#faturamentoViagens")).toBeVisible();
+  await conferir();
+});
+
+test.describe("tabela de viagens na tela", () => {
+  // nomes do tamanho dos maiores que aparecem no uso real
+  test.beforeEach(async ({ dados }) => {
+    const nova = async (rota, corpo) => {
+      await dados.api("POST", rota, corpo);
+      return (await dados.api("GET", rota)).reduce((a, b) => (a.id > b.id ? a : b));
+    };
+    const cliente = await nova("/usuario", { nome: "CRISTALINA TRANSPORTE" });
+    const fazenda = await nova("/fazenda", { nome_fazenda: "MORADA DO RIO VERDE", dono: { id: cliente.id }, municipio: { id: dados.municipio.id } });
+    for (let i = 0; i < 30; i++) {
+      await dados.viagem({ responsavel: { id: cliente.id }, origem: { id: fazenda.id }, destino: { id: fazenda.id }, km: 1250.5, adiantamento: 1000 });
+    }
+  });
+
+  const medir = page => page.locator("#areaTabela").evaluate(a => ({ larguraTotal: a.scrollWidth, larguraVisivel: a.clientWidth }));
+
+  test("em monitor Full HD as 15 colunas aparecem sem rolar para o lado", async ({ page }) => {
+    await page.setViewportSize({ width: 1905, height: 920 });
+    await page.goto(LISTA);
+    await expect(linhas(page)).toHaveCount(30);
+    await page.waitForLoadState("networkidle");
+    const { larguraTotal, larguraVisivel } = await medir(page);
+    expect(larguraTotal).toBeLessThanOrEqual(larguraVisivel);
+    await expect(page.locator("thead th")).toHaveCount(15);
+  });
+
+  test("em notebook, responsável, ações e cabeçalho continuam visíveis ao rolar", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 650 });
+    await page.goto(LISTA);
+    await expect(linhas(page)).toHaveCount(30);
+    await page.waitForLoadState("networkidle");
+    const { larguraTotal, larguraVisivel } = await medir(page);
+    expect(larguraTotal).toBeGreaterThan(larguraVisivel);
+    for (const esquerda of [0, 99999]) {
+      await page.locator("#areaTabela").evaluate((a, x) => a.scrollTo(x, 99999), esquerda);
+      await expect(linhas(page).last().locator("td").first()).toBeInViewport({ ratio: 1 });
+      await expect(linhas(page).last().getByRole("button", { name: "Excluir" })).toBeInViewport({ ratio: 1 });
+      await expect(page.locator("thead th").first()).toBeInViewport({ ratio: 1 });
+    }
+    // ao filtrar, a lista volta para o começo
+    await page.fill("#dataInicio", "2026-11-01");
+    await page.fill("#dataFim", "2026-11-30");
+    await page.click("#btnFiltrar");
+    await expect.poll(() => page.locator("#areaTabela").evaluate(a => [a.scrollLeft, a.scrollTop])).toEqual([0, 0]);
+    // a página em si não rola para o lado
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+
+  test("no celular a página não estoura para o lado", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(LISTA);
+    await expect(linhas(page)).toHaveCount(30);
+    await page.waitForLoadState("networkidle");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
 });

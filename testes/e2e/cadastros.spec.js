@@ -51,6 +51,18 @@ test("fazenda: cadastra com dono e município e edita sem perdê-los", async ({ 
   await expect(linha).toContainText("Anastácio");
 });
 
+test("editar fazenda não mistura com a pessoa que tem o mesmo número", async ({ page, dados, avisos }) => {
+  // a resposta da pessoa chega atrasada, depois de a fazenda já estar na tela
+  await page.route(`http://localhost:8080/usuario/${dados.origem.id}`, async rota => {
+    await new Promise(r => setTimeout(r, 800));
+    await rota.fulfill({ json: { id: dados.origem.id, nome: "OUTRA PESSOA" }, headers: { "Access-Control-Allow-Origin": "*" } });
+  });
+  await page.goto(`/pages/fazenda/editar_fazenda.html?id=${dados.origem.id}`);
+  await page.waitForTimeout(1500);
+  await expect(page.locator("#nome")).toHaveValue("SANTA FÉ");
+  expect(avisos).toEqual([]);
+});
+
 test("cadastro em uso não é excluído e a tela avisa", async ({ page, dados, avisos }) => {
   await dados.viagem();
   await page.goto("/pages/veiculo/listar_veiculo.html");

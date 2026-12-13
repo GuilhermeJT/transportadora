@@ -19,7 +19,7 @@ test("cadastra sem informar o km", async ({ page, dados, avisos }) => {
   await expect(page).toHaveURL(/listar_abastecimento/);
   expect(avisos[0]).toMatch(/sucesso/i);
   const nova = linhas(page).filter({ hasText: "05/11/2026" });
-  await expect(nova).toContainText("1200");
+  await expect(nova).toContainText("1.200,00");
   await expect(nova).not.toContainText("null");
 });
 
@@ -29,9 +29,9 @@ test("a lista não tem mais a média e as colunas batem com os títulos", async 
   await expect(linhas(page)).toHaveCount(1);
   const titulos = await page.locator("thead th").allTextContents();
   expect(titulos.map(t => t.trim())).toEqual(
-    ["DATA", "EMPRESA", "NF", "PLACA", "KM ODOMETRO", "LITROS", "VALOR", "DESCONTO", "TOTAL", "Condição", "Ações"]);
+    ["Data", "Empresa", "NF", "Placa", "Km odômetro", "Litros", "R$/litro", "Desconto", "Total", "Condição", "Ações"]);
   await expect(linhas(page).locator("td")).toHaveCount(titulos.length);
-  await expect(linhas(page).locator("td").nth(8)).toHaveText("600");
+  await expect(linhas(page).locator("td").nth(8)).toHaveText("600,00");
 });
 
 test("edição abre com empresa, veículo e condição mesmo com as listas lentas", async ({ page, dados }) => {

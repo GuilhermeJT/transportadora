@@ -131,6 +131,53 @@ async function initEditarViagem() {
 //---------------------->>
 
 
+// período + filtros preenchidos na tela (os mesmos para a lista, o PDF e o Excel)
+function parametrosDoFiltro(inicio, fim) {
+  const params = new URLSearchParams({ inicio, fim });
+  const filtros = { responsavel: "filtroResponsavel", motorista: "filtroMotorista", placa: "filtroPlaca" };
+  for (const [nome, id] of Object.entries(filtros)) {
+    const valor = document.getElementById(id).value.trim();
+    if (valor) params.append(nome, valor);
+  }
+  return params;
+}
+
+// monta a linha de uma viagem na tabela
+function linhaViagem(a) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td>${a.responsavel ? a.responsavel.nome : "Sem responsável"}</td>
+    <td>${a.transportadora ? a.transportadora.nomeEmpresa : "Sem transportadora"}</td>
+    <td>${a.motorista ? a.motorista.nome : "Sem motorista"}</td>
+    <td>${a.veiculo ? a.veiculo.placa : "Sem veículo"}</td>
+    <td>${a.origem ? a.origem.nome_fazenda : "Sem fazenda"}</td>
+    <td>${a.destino ? a.destino.nome_fazenda : "Sem fazenda"}</td>
+    <td class="num">${a.quantidadeAnimais ?? ""}</td>
+    <td>${a.dataEmbarque ?? ""}</td>
+    <td class="num">${formatarKm(a.km)}</td>
+    <td class="num">${formatarBRL(a.valorPorKm)}</td>
+    <td class="num">${formatarBRL(a.valorGastoPedagio)}</td>
+    <td class="num">${formatarBRL(a.adiantamento)}</td>
+    <td class="num lista-total">${formatarBRL(a.total)}</td>
+    <td class="text-center">${badgeCondicao(a.condicao)}</td>
+    ${acoesDaLista("Viagem", a.id)}
+  `;
+  return tr;
+}
+
+// sugestões do filtro: quem já tem viagem lançada, sem repetir e em ordem alfabética
+function sugerirResponsaveis(viagens) {
+  const lista = document.getElementById("listaResponsaveis");
+  if (!lista) return;
+  const nomes = [...new Set(viagens.map(v => (v.responsavel?.nome || "").trim()).filter(Boolean))];
+  nomes.sort((a, b) => a.localeCompare(b, "pt-BR"));
+  lista.replaceChildren(...nomes.map(nome => {
+    const opcao = document.createElement("option");
+    opcao.value = nome;
+    return opcao;
+  }));
+}
+
 async function filtrarViagensPorData(event) {
   if (event) event.preventDefault();
 
@@ -139,8 +186,6 @@ async function filtrarViagensPorData(event) {
 
   const inicio = document.getElementById("dataInicio").value; // input type="date"
   const fim = document.getElementById("dataFim").value;
-  const motorista = document.getElementById("filtroMotorista").value.trim();
-  const placa = document.getElementById("filtroPlaca").value.trim();
 
   if (!inicio || !fim) {
     alert("Selecione a data de início e a data final.");
@@ -152,9 +197,7 @@ async function filtrarViagensPorData(event) {
     return;
   }
 
-  const params = new URLSearchParams({ inicio, fim });
-  if (motorista) params.append("motorista", motorista);
-  if (placa) params.append("placa", placa);
+  const params = parametrosDoFiltro(inicio, fim);
 
   try {
     const response = await fetch(`${API_URL_VIAGEM}/filtro?${params.toString()}`);
@@ -162,6 +205,8 @@ async function filtrarViagensPorData(event) {
 
     const viagem = await response.json();
     tabela.innerHTML = "";
+
+    document.getElementById("areaTabela").scrollTo(0, 0);
 
     // soma o total das viagens do período e mostra o faturamento
     const somaFat = viagem.reduce((acc, v) => acc + Number(v.total || 0), 0);
@@ -182,33 +227,7 @@ async function filtrarViagensPorData(event) {
       return;
     }
 
-    viagem.forEach(a => {
-      const tr = document.createElement("tr");
-
-      tr.innerHTML = `
-        <td>${a.responsavel ? a.responsavel.nome : "Sem Responsavel"}</td>
-        <td>${a.transportadora ? a.transportadora.nomeEmpresa : "Sem Transportadora"}</td>
-        <td>${a.motorista ? a.motorista.nome : "Sem motorista"}</td>
-        <td>${a.veiculo ? a.veiculo.placa : "Sem Veiculo"}</td>
-        <td>${a.origem ? a.origem.nome_fazenda : "Sem fazenda"}</td>
-        <td>${a.destino ? a.destino.nome_fazenda : "Sem fazenda"}</td>
-        <td>${a.quantidadeAnimais}</td>
-        <td>${a.dataEmbarque}</td>
-        <td>${formatarKm(a.km)}</td>
-        <td>${a.valorPorKm}</td>
-        <td>${a.valorGastoPedagio}</td>
-        <td>${a.adiantamento}</td>
-        <td>R$${a.total}</td>
-        <td class="text-center">${badgeCondicao(a.condicao)}</td>
-        
-        <td class="text-center">
-          <button class="btn btn-sm btn-warning me-2" onclick="window.editarViagem(${a.id})">Editar</button>
-          <button class="btn btn-sm btn-danger" onclick="window.deletarViagem(${a.id})">Excluir</button>
-        </td>
-      `;
-
-      tabela.appendChild(tr);
-    });
+    viagem.forEach(a => tabela.appendChild(linhaViagem(a)));
 
   } catch (error) {
     console.error("Erro:", error);
@@ -331,6 +350,8 @@ async function carregarViagensLista() {
     const viagem = await response.json();
     tabela.innerHTML = ""; 
 
+    sugerirResponsaveis(viagem);
+
     // lista completa: esconde o faturamento (só aparece ao filtrar por data)
     const fat = document.getElementById("faturamentoViagens");
     if (fat) fat.style.display = "none";
@@ -346,35 +367,7 @@ async function carregarViagensLista() {
       return;
     }
 
-    viagem.forEach(a => {
-      const tr = document.createElement("tr");
-
-      tr.innerHTML = `
-        <td>${a.responsavel ? a.responsavel.nome : "Sem Responsavel"}</td>
-        <td>${a.transportadora ? a.transportadora.nomeEmpresa : "Sem Transportadora"}</td>
-        <td>${a.motorista ? a.motorista.nome : "Sem motorista"}</td>
-        <td>${a.veiculo ? a.veiculo.placa : "Sem Veiculo"}</td>
-        <td>${a.origem ? a.origem.nome_fazenda : "Sem fazenda"}</td>
-        <td>${a.destino ? a.destino.nome_fazenda : "Sem fazenda"}</td>
-        <td>${a.quantidadeAnimais}</td>
-        <td>${a.dataEmbarque}</td>
-        <td>${formatarKm(a.km)}</td>
-        <td>${a.valorPorKm}</td>
-        <td>${a.valorGastoPedagio}</td>
-        <td>${a.adiantamento}</td>
-        <td>R$${a.total}</td>
-        <td class="text-center">${badgeCondicao(a.condicao)}</td>
-        
-        <td class="text-center">
-        <div class="d-grid gap-1">
-          <button class="btn btn-sm btn-warning" onclick="window.editarViagem(${a.id})">Editar</button>
-          <button class="btn btn-sm btn-danger" onclick="window.deletarViagem(${a.id})">Excluir</button>
-        </div>
-      </td>
-      `;
-
-      tabela.appendChild(tr);
-    });
+    viagem.forEach(a => tabela.appendChild(linhaViagem(a)));
   } catch (error) {
     console.error("Erro:", error);
     alert("Não foi possível carregar as Viagens.");
@@ -443,8 +436,6 @@ async function carregarImagemBase64(url) {
 window.baixarPdfViagens = async function () {
   const inicio = document.getElementById("dataInicio").value;
   const fim = document.getElementById("dataFim").value;
-  const motorista = document.getElementById("filtroMotorista").value.trim();
-  const placa = document.getElementById("filtroPlaca").value.trim();
   const chkPagamento = document.getElementById("chkDadosPagamento");
   const mostrarPagamento = !!(chkPagamento && chkPagamento.checked);
 
@@ -457,9 +448,7 @@ window.baixarPdfViagens = async function () {
     return;
   }
 
-  const params = new URLSearchParams({ inicio, fim });
-  if (motorista) params.append("motorista", motorista);
-  if (placa) params.append("placa", placa);
+  const params = parametrosDoFiltro(inicio, fim);
 
   try {
     const response = await fetch(`${API_URL_VIAGEM}/filtro?${params.toString()}`);
@@ -757,8 +746,6 @@ window.baixarPdfViagens = async function () {
 window.baixarExcelViagens = async function () {
   const inicio = document.getElementById("dataInicio").value;
   const fim = document.getElementById("dataFim").value;
-  const motorista = document.getElementById("filtroMotorista").value.trim();
-  const placa = document.getElementById("filtroPlaca").value.trim();
 
   if (!inicio || !fim) {
     alert("Selecione a data de início e a data final para baixar o Excel.");
@@ -769,9 +756,7 @@ window.baixarExcelViagens = async function () {
     return;
   }
 
-  const params = new URLSearchParams({ inicio, fim });
-  if (motorista) params.append("motorista", motorista);
-  if (placa) params.append("placa", placa);
+  const params = parametrosDoFiltro(inicio, fim);
 
   try {
     const response = await fetch(`${API_URL_VIAGEM}/filtro?${params.toString()}`);
@@ -852,6 +837,7 @@ document.addEventListener("DOMContentLoaded", () => {
       
       document.getElementById("dataInicio").value = "";
       document.getElementById("dataFim").value   = "";
+      document.getElementById("filtroResponsavel").value = "";
       document.getElementById("filtroMotorista").value = "";
       document.getElementById("filtroPlaca").value = "";
 

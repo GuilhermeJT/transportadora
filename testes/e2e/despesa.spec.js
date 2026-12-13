@@ -17,7 +17,7 @@ test("cadastra uma despesa e ela aparece na lista", async ({ page, avisos }) => 
 
   await expect(page).toHaveURL(/listar_despesa/);
   expect(avisos[0]).toMatch(/sucesso/i);
-  for (const texto of ["05/11/2026", "HSI-0965", "ITAMAR", "TROCA DE ÓLEO", "POSTO TESTE", "77", "350.9", "PAGO"]) {
+  for (const texto of ["05/11/2026", "HSI-0965", "ITAMAR", "TROCA DE ÓLEO", "POSTO TESTE", "77", "350,90", "PAGO"]) {
     await expect(linhas(page).first()).toContainText(texto);
   }
 });

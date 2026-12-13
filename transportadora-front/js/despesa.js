@@ -29,15 +29,12 @@ function linhaDespesa(a) {
     <td>${isoToBR(a.dataDespesa)}</td>
     <td>${a.veiculo ? a.veiculo.placa : "sem placa"}</td>
     <td>${a.motorista ? a.motorista.nome : "sem motorista"}</td>
-    <td>${a.descricao ?? ""}</td>
+    <td class="lista-texto">${a.descricao ?? ""}</td>
     <td>${a.empresa ? a.empresa.nomeEmpresa : "sem empresa"}</td>
     <td>${a.nf ?? ""}</td>
-    <td>${a.valor ?? ""}</td>
+    <td class="num lista-total">${formatarBRL(a.valor)}</td>
     <td class="text-center">${badgeCondicao(a.condicao)}</td>
-    <td class="text-center">
-      <button class="btn btn-sm btn-warning me-2" onclick="window.editarDespesa(${a.id})">Editar</button>
-      <button class="btn btn-sm btn-danger" onclick="window.deletarDespesa(${a.id})">Excluir</button>
-    </td>
+    ${acoesDaLista("Despesa", a.id)}
   `;
   return tr;
 }
@@ -144,6 +141,8 @@ async function filtrarDespesasPorData(event) {
     if (!response.ok) throw new Error("Erro ao filtrar Despesas");
 
     const despesa = await response.json();
+
+    document.getElementById("areaTabela").scrollTo(0, 0);
 
     // soma as despesas do período e mostra o total
     const somaTotal = despesa.reduce((acc, d) => acc + Number(d.valor || 0), 0);

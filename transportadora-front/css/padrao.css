@@ -1,0 +1,147 @@
+/* Visual das listas e dos formulários. Mesmas cores do dashboard e dos PDFs. */
+:root {
+  --cor-principal: #0b4a55;
+  --cor-destaque: #1a808c;
+  --cor-fundo: #e8f2f3;
+  --cor-borda: #c8d6d8;
+  --cor-negativo: #b3261e;
+}
+
+.lista-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 24px;
+}
+
+/* título, faturamento do filtro e cadastrar */
+.lista-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+.tela-titulo { margin: 0 auto 0 0; font-size: 1.6rem; line-height: 38px; font-weight: 700; color: var(--cor-principal); }
+.lista-soma { font-size: 1.2rem; font-weight: 700; color: var(--cor-principal); font-variant-numeric: tabular-nums; }
+
+/* botões: só o principal é cheio */
+.btn-principal { background: var(--cor-principal); color: #fff; font-weight: 600; }
+.btn-principal:hover, .btn-principal:active { background: var(--cor-destaque) !important; color: #fff !important; }
+.btn-contorno { background: #fff; border-color: var(--cor-borda); color: var(--cor-principal); font-weight: 600; }
+.btn-contorno:hover, .btn-contorno:active {
+  background: var(--cor-fundo) !important;
+  border-color: var(--cor-destaque) !important;
+  color: var(--cor-principal) !important;
+}
+.btn-principal:focus-visible, .btn-contorno:focus-visible, .lista-acao:focus-visible, .lista-area:focus-visible {
+  outline: 3px solid var(--cor-destaque);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* filtro */
+.lista-filtro {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+}
+.lista-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; }
+.lista-campos label, .cad-form label { margin-bottom: 3px; font-size: .875rem; color: #43575b; }
+:is(.lista-filtro, .cad-form) :is(.form-control, .form-select, .form-check-input):focus {
+  border-color: var(--cor-destaque);
+  box-shadow: 0 0 0 3px rgba(26, 128, 140, .2);
+}
+.lista-filtro .form-check-input:checked { background-color: var(--cor-principal); border-color: var(--cor-principal); }
+.lista-botoes, .lista-baixar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lista-baixar { margin-left: auto; }
+.lista-baixar .form-check { margin-right: 8px; }
+
+/* tabela */
+.lista-area {
+  overflow: auto;
+  background: #fff;
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+}
+.lista-tabela {
+  --bs-table-bg: #fff;
+  --bs-table-hover-bg: var(--cor-fundo);
+  --bs-border-color: #dfe8e9;
+  --bs-success-rgb: 30, 125, 50;
+  --bs-warning-rgb: 255, 213, 128;
+  margin: 0;
+  border-collapse: separate; /* as bordas acompanham as colunas fixas */
+  border-spacing: 0;
+  font-size: .875rem;
+  white-space: nowrap;
+}
+.lista-tabela th, .lista-tabela td { padding: 5px 10px; vertical-align: middle; }
+.lista-tabela thead th {
+  padding-block: 9px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--cor-principal);
+  color: #fff;
+  font-weight: 600;
+}
+.lista-tabela tbody tr:last-child td { border-bottom: 0; }
+.lista-tabela .num { text-align: right; font-variant-numeric: tabular-nums; }
+.lista-total { font-weight: 700; }
+.lista-texto { min-width: 190px; white-space: normal; } /* texto comprido quebra linha */
+.lista-id { width: 70px; }
+
+/* responsável fica preso à esquerda e as ações à direita */
+.lista-larga th:first-child, .lista-larga td:first-child:not([colspan]) { position: sticky; left: 0; z-index: 1; border-right: 1px solid var(--cor-borda); }
+.lista-larga thead th:first-child { z-index: 3; }
+
+.lista-acoes { width: 90px; text-align: center; }
+.lista-acao {
+  padding: 3px 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--cor-principal);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.lista-acao:hover { border-color: currentColor; background: #fff; }
+.lista-acao-excluir { color: var(--cor-negativo); }
+
+@media (min-width: 768px) {
+  .lista-tabela .lista-acoes { position: sticky; right: 0; z-index: 1; border-left: 1px solid var(--cor-borda); }
+  .lista-tabela thead .lista-acoes { z-index: 3; }
+}
+
+/* no celular o responsável quebra linha para sobrar espaço para o resto */
+@media (max-width: 767.98px) {
+  .lista-larga td:first-child:not([colspan]) { min-width: 120px; max-width: 120px; white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* com espaço na tela, só a tabela rola: filtro e cabeçalho ficam sempre à vista */
+@media (min-width: 992px) and (min-height: 560px) {
+  .lista-pagina { height: 100vh; }
+  .lista-area { flex: 0 1 auto; min-height: 0; }
+}
+
+/* formulários de cadastro e edição */
+.cad-pagina { display: grid; gap: 14px; max-width: 1048px; padding: 18px 24px; }
+.cad-pequeno { max-width: 688px; }
+.cad-form {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+}
+.cad-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; }
+.cad-form .input-group-text { background: var(--cor-fundo); color: var(--cor-principal); }
+.cad-form .btn-principal { justify-self: start; padding-inline: 28px; }
+
+/* campos de número sem as setinhas */
+.cad-form input[type=number] { appearance: textfield; -moz-appearance: textfield; }
+.cad-form input::-webkit-outer-spin-button, .cad-form input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }

@@ -30,6 +30,7 @@ function getUsuarioIdFromUrl() {
 async function carregarUsuario() {
   const inputNome = document.getElementById("nome");
   if (!inputNome) return; // <-- não está na tela de usuário
+  if (document.getElementById("selectDono")) return; // tela de fazenda: o id da URL é da fazenda, não de uma pessoa
 
   const id = getUsuarioIdFromUrl();
   if (!id) return;
@@ -134,10 +135,7 @@ async function carregarUsuariosLista() {
       tr.innerHTML = `
         <td>${u.id}</td>
         <td>${u.nome}</td>
-        <td class="text-center">
-          <button class="btn btn-sm btn-warning me-2" onclick="window.editarUsuario(${u.id})">Editar</button>
-          <button class="btn btn-sm btn-danger" onclick="window.deletarUsuario(${u.id})">Excluir</button>
-        </td>
+        ${acoesDaLista("Usuario", u.id)}
       `;
 
       tabela.appendChild(tr);

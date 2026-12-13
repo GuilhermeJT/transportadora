@@ -3,134 +3,106 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cadastrar Viagem</title>
+  <title>Cadastrar viagem</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="/css/cadastro_viagem.css" rel="stylesheet">
+  <link href="/css/padrao.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
 </head>
 <body onload="carregarDonos('selectResponsavel'); carregarDonos('selectMotorista'); carregarVeiculos('selectVeiculo'); carregarFazendas('selectOrigem'); carregarFazendas('selectDestino'); carregarEmpresas('selectTransportadora'); carregarCondicoes('selectCondicao');">
-    <header id="menu-container"></header>
-    <div class="container mt-5">
-        <div class="row justify-content-center">
-        <div class="col-lg-5 col-md-7 col-sm-12">
-            <div class="card shadow-lg">
-            <div class="card-body">
-                <h2 class="h4 mb-4 text-center">Cadastro de Viagem</h2>
+  <header id="menu-container"></header>
 
-                <form onsubmit="cadastroViagem(event)">
-                    
-                    <div class="input-group mb-3">
-                        <label class="input-group-text" for="selectResponsavel">Responsavel</label>
-                        <select class="form-select" id="selectResponsavel">
-                            <option value>Selecione...</option>
-                        </select>
-                    </div>
+  <main class="cad-pagina">
+    <h1 class="tela-titulo">Cadastrar viagem</h1>
 
-                    <div class="input-group mb-3">
-                        <label class="input-group-text" for="selectTransportadora">Transportadora</label>
-                        <select class="form-select" id="selectTransportadora">
-                            <option value>Selecione...</option>
-                        </select>
-                    </div>
-
-                
-                    <div class="input-group mb-3">
-                        <label class="input-group-text" for="selectMotorista">Motorista</label>
-                        <select class="form-select" id="selectMotorista">
-                            <option value>Selecione...</option>
-                        </select>
-                    </div>
-
-                    <div class="input-group mb-3">
-                        <label class="input-group-text" for="selectVeiculo">Veículo</label>
-                        <select class="form-select" id="selectVeiculo">
-                            <option value>Selecione...</option>
-                        </select>
-                    </div>
-
-                    <div class="input-group mb-3">
-                        <label class="input-group-text" for="selectOrigem">Origem</label>
-                        <select class="form-select" id="selectOrigem">
-                            <option value>Selecione...</option>
-                        </select>
-                    </div>
-
-                    <div class="input-group mb-3">
-                        <label class="input-group-text" for="selectDestino">Destino</label>
-                        <select class="form-select" id="selectDestino">
-                            <option value>Selecione...</option>
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="quantidadeAnimais" class="form-label">Quantidade de animal</label>
-                        <div class="input-group mb-3">
-                            <input type="number" id="quantidadeAnimais" class="form-control" placeholder="Ex: 38" min="0" step="1" required>
-                        </div>
-                    </div>
-
-
-                    <div class="mb-3">
-                        <label for="dataViagem" class="form-label">Data Embarque</label>
-                        <input type="date" id="dataViagem" class="form-control">
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="dataDesembarque" class="form-label">Data Desembarque</label>
-                        <input type="date" id="dataDesembarque" class="form-control">
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="kmPercorrido" class="form-label">Quantos KM foi percorrido</label>
-                        <div class="input-group mb-3">
-                            <input type="number" id="kmPercorrido" class="form-control" placeholder="Ex: 250" min="0" step="0.1" required>
-                            <span class="input-group-text">km</span>
-                        </div>
-                        
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="valorPorKm" class="form-label">Valor por KM</label>
-                        <div class="input-group mb-3">
-                            <span class="input-group-text">R$</span>
-                            <input type="number" id="valorPorKm" class="form-control" placeholder="Ex: 4,5" min="0" step="0.000000000000000001" required>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="valorPedagios" class="form-label">Valor gasto em pedágios</label>
-                        <div class="input-group mb-3">
-                            <span class="input-group-text">R$</span>
-                            <input type="number" id="valorPedagios" class="form-control" placeholder="Ex: 100" min="0" step="0.1" required>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="adiantamento" class="form-label">Adiantamento</label>
-                        <div class="input-group mb-3">
-                            <span class="input-group-text">R$</span>
-                            <input type="number" id="adiantamento" class="form-control" placeholder="Ex: 100" min="0" step="0.1" required>
-                        </div>
-                    </div>
-
-                    <div class="input-group mb-3">
-                        <label class="input-group-text" for="selectCondicao">Condição</label>
-                        <select class="form-select" id="selectCondicao">
-                            <option value>Selecione...</option>
-                        </select>
-                    </div>
-            
-
-                <div class="d-grid">
-                    <button type="submit" class="btn btn-primary">Cadastrar</button>
-                </div>
-                </form>
-
-            </div>
-            </div>
+    <form class="cad-form" onsubmit="cadastroViagem(event)">
+      <div class="cad-campos">
+        <div>
+          <label for="selectResponsavel">Responsável</label>
+          <select class="form-select" id="selectResponsavel">
+            <option value>Selecione...</option>
+          </select>
         </div>
+        <div>
+          <label for="selectTransportadora">Transportadora</label>
+          <select class="form-select" id="selectTransportadora">
+            <option value>Selecione...</option>
+          </select>
         </div>
-    </div>
+        <div>
+          <label for="selectMotorista">Motorista</label>
+          <select class="form-select" id="selectMotorista">
+            <option value>Selecione...</option>
+          </select>
+        </div>
+        <div>
+          <label for="selectVeiculo">Veículo</label>
+          <select class="form-select" id="selectVeiculo">
+            <option value>Selecione...</option>
+          </select>
+        </div>
+        <div>
+          <label for="selectOrigem">Origem</label>
+          <select class="form-select" id="selectOrigem">
+            <option value>Selecione...</option>
+          </select>
+        </div>
+        <div>
+          <label for="selectDestino">Destino</label>
+          <select class="form-select" id="selectDestino">
+            <option value>Selecione...</option>
+          </select>
+        </div>
+        <div>
+          <label for="quantidadeAnimais">Quantidade de animais</label>
+          <input type="number" id="quantidadeAnimais" class="form-control" placeholder="Ex: 38" min="0" step="1" required>
+        </div>
+        <div>
+          <label for="dataViagem">Data de embarque</label>
+          <input type="date" id="dataViagem" class="form-control">
+        </div>
+        <div>
+          <label for="dataDesembarque">Data de desembarque</label>
+          <input type="date" id="dataDesembarque" class="form-control">
+        </div>
+        <div>
+          <label for="kmPercorrido">Km percorrido</label>
+          <div class="input-group">
+            <input type="number" id="kmPercorrido" class="form-control" placeholder="Ex: 250" min="0" step="0.1" required>
+            <span class="input-group-text">km</span>
+          </div>
+        </div>
+        <div>
+          <label for="valorPorKm">Valor por km</label>
+          <div class="input-group">
+            <span class="input-group-text">R$</span>
+            <input type="number" id="valorPorKm" class="form-control" placeholder="Ex: 4,5" min="0" step="0.000000000000000001" required>
+          </div>
+        </div>
+        <div>
+          <label for="valorPedagios">Pedágios</label>
+          <div class="input-group">
+            <span class="input-group-text">R$</span>
+            <input type="number" id="valorPedagios" class="form-control" placeholder="Ex: 100" min="0" step="0.1" required>
+          </div>
+        </div>
+        <div>
+          <label for="adiantamento">Adiantamento</label>
+          <div class="input-group">
+            <span class="input-group-text">R$</span>
+            <input type="number" id="adiantamento" class="form-control" placeholder="Ex: 100" min="0" step="0.1" required>
+          </div>
+        </div>
+        <div>
+          <label for="selectCondicao">Condição</label>
+          <select class="form-select" id="selectCondicao">
+            <option value>Selecione...</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-principal">Cadastrar</button>
+    </form>
+  </main>
 
   <script src="../../js/usuario.js"></script>
   <script src="../../js/municipio.js"></script>
@@ -140,7 +112,5 @@
   <script src="../../js/condicao.js"></script>
   <script src="../../js/viagem.js"></script>
   <script src="../../js/empresa.js"></script>
-
-
 </body>
 </html>

@@ -3,88 +3,81 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Viagens Cadastrada</title>
+  <title>Viagens</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="/css/listar_viagem.css" rel="stylesheet">
+  <link href="/css/padrao.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-  <style>
-    /* mantém cada célula em uma linha só; a tabela rola na horizontal se precisar */
-    #tabelaViagens td, .table thead th { white-space: nowrap; vertical-align: middle; }
-  </style>
 </head>
-<body class="bg-light">
+<body>
   <header id="menu-container"></header>
-  
-  <div class="container mt-4">
-    <h2 class="h4 mb-3">Relatório de Viagens</h2>
 
-      <div class="card mb-4">
-            <div class="card-body">
+  <main class="lista-pagina">
+    <div class="lista-topo">
+      <h1 class="tela-titulo">Viagens</h1>
+      <div id="faturamentoViagens" class="lista-soma" style="display: none;">
+        Faturamento Viagens: R$ 0,00
+      </div>
+      <a href="cadastro_viagem.html" class="btn btn-contorno">Cadastrar viagem</a>
+    </div>
 
-                <h5 class="card-title mb-3">Filtrar Viagens</h5>
+    <form class="lista-filtro">
+      <div class="lista-campos">
+        <div>
+          <label for="dataInicio">Data início</label>
+          <input type="date" id="dataInicio" class="form-control" required>
+        </div>
+        <div>
+          <label for="dataFim">Data fim</label>
+          <input type="date" id="dataFim" class="form-control" required>
+        </div>
+        <div>
+          <label for="filtroResponsavel">Responsável</label>
+          <input type="text" id="filtroResponsavel" class="form-control" list="listaResponsaveis" placeholder="Nome do responsável" autocomplete="off">
+          <datalist id="listaResponsaveis"></datalist>
+        </div>
+        <div>
+          <label for="filtroMotorista">Motorista</label>
+          <input type="text" id="filtroMotorista" class="form-control" placeholder="Nome do motorista">
+        </div>
+        <div>
+          <label for="filtroPlaca">Placa</label>
+          <input type="text" id="filtroPlaca" class="form-control" placeholder="ABC-1234">
+        </div>
+      </div>
 
-                <form>
-                  <div class="row g-3 align-items-end">
-                    <div class="col-md-3">
-                      <label for="dataInicio" class="form-label">Data Início</label>
-                      <input type="date" id="dataInicio" class="form-control" required>
-                    </div>
-                    <div class="col-md-3">
-                      <label for="dataFim" class="form-label">Data Fim</label>
-                      <input type="date" id="dataFim" class="form-control" required>
-                    </div>
-                    <div class="col-md-3">
-                      <label for="filtroMotorista" class="form-label">Motorista</label>
-                      <input type="text" id="filtroMotorista" class="form-control" placeholder="Nome do motorista">
-                    </div>
-                    <div class="col-md-3">
-                      <label for="filtroPlaca" class="form-label">Placa</label>
-                      <input type="text" id="filtroPlaca" class="form-control" placeholder="ABC-1234">
-                    </div>
+      <div class="lista-botoes">
+        <button type="submit" class="btn btn-principal" id="btnFiltrar">Filtrar</button>
+        <button type="button" class="btn btn-contorno" id="btnLimpar">Limpar</button>
+        <div class="lista-baixar">
+          <div class="form-check mb-0">
+            <input class="form-check-input" type="checkbox" id="chkDadosPagamento" autocomplete="off">
+            <label class="form-check-label" for="chkDadosPagamento">Dados pagamento</label>
+          </div>
+          <button type="button" class="btn btn-contorno" id="btnPdf" title="Baixar PDF do período"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
+          <button type="button" class="btn btn-contorno" id="btnExcel" title="Baixar Excel do período"><i class="bi bi-file-earmark-spreadsheet"></i> Excel</button>
+        </div>
+      </div>
+    </form>
 
-                    <div class="col-12 d-flex gap-2">
-                      <button type="submit" class="btn btn-success" id="btnFiltrar">Filtrar</button>
-                      <button type="button" class="btn btn-secondary" id="btnLimpar">Limpar</button>
-                      <button type="button" class="btn btn-danger" id="btnPdf" title="Baixar PDF do período">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" style="vertical-align:-2px;">
-                          <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
-                          <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
-                        </svg>
-                        PDF
-                      </button>
-                      <button type="button" class="btn btn-success" id="btnExcel" title="Baixar Excel do período">
-                        Excel
-                      </button>
-                      <div class="form-check d-flex align-items-center ms-2 mb-0">
-                        <input class="form-check-input me-2 mt-0" type="checkbox" id="chkDadosPagamento" autocomplete="off">
-                        <label class="form-check-label" for="chkDadosPagamento">Dados pagamento</label>
-                      </div>
-                    </div>
-                  </div>
-                </form>
-
-            </div>
-            </div>
-
-      <div class="table-responsive">
-      <table class="table table-bordered table-hover align-middle tabela-viagens">
-        <thead class="table-secondary">
+    <div class="lista-area" id="areaTabela" tabindex="0" role="region" aria-label="Lista de viagens">
+      <table class="table table-hover lista-tabela lista-larga">
+        <thead>
           <tr>
-            <th>Responsavel</th>
+            <th>Responsável</th>
             <th>Transportadora</th>
             <th>Motorista</th>
             <th>Placa</th>
             <th>Origem</th>
             <th>Destino</th>
-            <th>Animais</th>
+            <th class="num">Animais</th>
             <th>Embarque</th>
-            <th>Km</th>
-            <th>R$ Km</th>
-            <th>Pedágios</th>
-            <th>Adiantamento</th>
-            <th>Total</th>
+            <th class="num">Km</th>
+            <th class="num">R$/km</th>
+            <th class="num">Pedágios</th>
+            <th class="num">Adiantamento</th>
+            <th class="num">Total</th>
             <th class="text-center">Condição</th>
-            <th class="text-center">Ações</th>
+            <th class="lista-acoes">Ações</th>
           </tr>
         </thead>
         <tbody id="tabelaViagens">
@@ -92,18 +85,12 @@
         </tbody>
       </table>
     </div>
-
-    <div class="mt-3 mb-5 d-flex justify-content-between align-items-center">
-      <a href="cadastro_viagem.html" class="btn btn-primary">Cadastrar nova Viagem</a>
-      <div id="faturamentoViagens" class="h5 mb-0 fw-bold text-success" style="display: none;">
-        Faturamento Viagens: R$ 0,00
-      </div>
-    </div>
-  </div>
+  </main>
 
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="../../js/listagem.js"></script>
   <script src="../../js/viagem.js"></script>
   <script src="../../js/menu.js"></script>
 </body>

@@ -18,6 +18,10 @@ class ViagemApiTest extends IntegracaoBase {
             """.formatted(cliente, empresa, motorista, veiculo, origem, destino, embarque, embarque, km, pendente);
     }
 
+    private String trocarResponsavel(String json, int responsavel) {
+        return json.replace("\"responsavel\":{\"id\":%d}".formatted(cliente), "\"responsavel\":{\"id\":%d}".formatted(responsavel));
+    }
+
     private int criar(String embarque) {
         return criarEObterId("/viagem", viagem(embarque, itamar, caminhao, "250"));
     }
@@ -110,6 +114,29 @@ class ViagemApiTest extends IntegracaoBase {
         assertThat(buscar(periodo + "&motorista=itam").findValuesAsText("dataEmbarque")).containsExactly("05/11/2026");
         assertThat(buscar(periodo + "&placa=abc").findValuesAsText("dataEmbarque")).containsExactly("06/11/2026");
         assertThat(buscar(periodo + "&motorista=itam&placa=abc")).isEmpty();
+    }
+
+    @Test
+    void filtraPorResponsavelJuntoComOsOutrosFiltros() {
+        int caiman = criarEObterId("/usuario", "{\"nome\":\"CAIMAN\"}");
+        criar("05/11/2026"); // CLIENTE BOI GORDO
+        criarEObterId("/viagem", trocarResponsavel(viagem("06/11/2026", itamar, caminhao, "10"), caiman));
+        criarEObterId("/viagem", trocarResponsavel(viagem("07/11/2026", outroMotorista, caminhao, "10"), caiman));
+        criarEObterId("/viagem", trocarResponsavel(viagem("06/12/2026", itamar, caminhao, "10"), caiman));
+        String periodo = "/viagem/filtro?inicio=2026-11-01&fim=2026-11-30";
+
+        assertThat(buscar(periodo + "&responsavel=caim").findValuesAsText("dataEmbarque")).containsExactly("06/11/2026", "07/11/2026");
+        assertThat(buscar(periodo + "&responsavel=caiman&motorista=itam").findValuesAsText("dataEmbarque")).containsExactly("06/11/2026");
+        assertThat(buscar(periodo + "&responsavel=ninguem")).isEmpty();
+        assertThat(buscar(periodo + "&responsavel=")).hasSize(3);
+    }
+
+    @Test
+    void viagemSemResponsavelContinuaNoFiltroQuandoNaoSeEscolheUm() {
+        int id = criar("05/11/2026");
+        banco.update("update viagem set responsavel = null where id = ?", id);
+        assertThat(buscar("/viagem/filtro?inicio=2026-11-01&fim=2026-11-30")).hasSize(1);
+        assertThat(buscar("/viagem/filtro?inicio=2026-11-01&fim=2026-11-30&responsavel=boi")).isEmpty();
     }
 
     @Test

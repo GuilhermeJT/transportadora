@@ -117,7 +117,7 @@ async function carregarEmpresasLista() {
       tabela.innerHTML = `
         <tr>
           <td colspan="4" class="text-center text-muted">
-            Nenhum empresa cadastrada.
+            Nenhuma empresa cadastrada.
           </td>
         </tr>
       `;
@@ -130,10 +130,7 @@ async function carregarEmpresasLista() {
         <td>${v.id}</td>
         <td>${v.cnpj}</td>
         <td>${v.nomeEmpresa}</td>
-        <td class="text-center">
-          <button class="btn btn-sm btn-warning me-2" onclick="editarEmpresa(${v.id})">Editar</button>
-          <button class="btn btn-sm btn-danger" onclick="deletarEmpresa(${v.id})">Excluir</button>
-        </td>
+        ${acoesDaLista("Empresa", v.id)}
       `;
       tabela.appendChild(tr);
     });

@@ -153,14 +153,7 @@ async function carregarVeiculosLista() {
         <td>${v.id}</td>
         <td>${v.modelo}</td>
         <td>${v.placa}</td>
-        <td class="text-center">
-          <button class="btn btn-sm btn-warning me-2" onclick="editarVeiculo(${v.id})">
-            Editar
-          </button>
-          <button class="btn btn-sm btn-danger" onclick="deletarVeiculo(${v.id})">
-            Excluir
-          </button>
-        </td>
+        ${acoesDaLista("Veiculo", v.id)}
       `;
 
       tabela.appendChild(tr);

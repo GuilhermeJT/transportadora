@@ -28,20 +28,17 @@ function brParaISO(br) {
 function linhaAbastecimento(a) {
   const tr = document.createElement("tr");
   tr.innerHTML = `
-    <td>${a.data}</td>
+    <td>${a.data ?? ""}</td>
     <td>${a.empresa ? a.empresa.nomeEmpresa : "sem empresa"}</td>
-    <td>${a.nf}</td>
+    <td>${a.nf ?? ""}</td>
     <td>${a.veiculo ? a.veiculo.placa : "sem placa"}</td>
-    <td>${a.kmOdometro ?? ""}</td>
-    <td>${a.litros}</td>
-    <td>${a.valorUni}</td>
-    <td>${a.desconto}</td>
-    <td>${a.total}</td>
+    <td class="num">${a.kmOdometro ?? ""}</td>
+    <td class="num">${formatarBRL(a.litros)}</td>
+    <td class="num">${formatarBRL(a.valorUni)}</td>
+    <td class="num">${formatarBRL(a.desconto)}</td>
+    <td class="num lista-total">${formatarBRL(a.total)}</td>
     <td class="text-center">${badgeCondicao(a.condicao)}</td>
-    <td class="text-center">
-      <button class="btn btn-sm btn-warning me-2" onclick="window.editarAbastecimento(${a.id})">Editar</button>
-      <button class="btn btn-sm btn-danger" onclick="window.deletarAbastecimento(${a.id})">Excluir</button>
-    </td>
+    ${acoesDaLista("Abastecimento", a.id)}
   `;
   return tr;
 }
@@ -108,7 +105,7 @@ async function carregarAbastecimentoLista() {
       tabela.innerHTML = `
         <tr>
           <td colspan="11" class="text-center text-muted">
-            Nenhum abastecimentos cadastrada.
+            Nenhum abastecimento cadastrado.
           </td>
         </tr>
       `;
@@ -150,6 +147,8 @@ async function filtrarAbastecimentoPorData(event) {
     if (!response.ok) throw new Error("Erro ao filtrar os Abastecimentos");
 
     const abastecimento = await response.json();
+
+    document.getElementById("areaTabela").scrollTo(0, 0);
 
     // soma o total do período e mostra
     const somaTotal = abastecimento.reduce((acc, a) => acc + Number(a.total || 0), 0);

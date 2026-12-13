@@ -43,27 +43,10 @@ function configurarAberturaDosGrupos() {
 
 function marcarItemAtivo() {
   const caminhoAtual = normalizarCaminho(window.location.pathname);
-  const parametros = new URLSearchParams(window.location.search);
-  const menuAtual = parametros.get('menu');
 
   document.querySelectorAll('[data-menu-match]').forEach(item => {
     item.classList.remove('active');
   });
-
-  if (menuAtual) {
-    document.querySelectorAll('[data-menu-match]').forEach(item => {
-      const regra = item.getAttribute('data-menu-match');
-
-      if (regra === menuAtual) {
-        item.classList.add('active');
-
-        const grupo = item.closest('[data-sidebar-group]');
-        if (grupo) grupo.classList.add('is-open');
-      }
-    });
-
-    return;
-  }
 
   document.querySelectorAll('[data-menu-match]').forEach(item => {
     const regra = item.getAttribute('data-menu-match');

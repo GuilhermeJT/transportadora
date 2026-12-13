@@ -79,4 +79,12 @@ const test = base.test.extend({
   }, { auto: true }]
 });
 
-module.exports = { test, expect: base.expect };
+// a tela está pronta quando o menu foi montado e estilizado, e os dados pedidos apareceram.
+// (não espera "a rede ficar parada": as telas buscam Bootstrap e ícones na internet, e isso oscila)
+async function telaPronta(page, comDados) {
+  await base.expect(page.locator("#appSidebar .active")).toBeVisible();
+  await base.expect(page.locator("#appSidebar")).toHaveCSS("display", "flex");
+  if (comDados) await base.expect(page.locator(comDados).first()).toBeVisible();
+}
+
+module.exports = { test, telaPronta, expect: base.expect };
