@@ -97,6 +97,8 @@ async function carregarAbastecimentoLista() {
     const abastecimento = await response.json();
     tabela.innerHTML = ""; 
 
+    sugerirNoFiltro("filtroPlaca", abastecimento.map(a => a.veiculo?.placa));
+
     // lista completa: esconde o total (só aparece ao filtrar por data)
     const total = document.getElementById("totalAbastecimento");
     if (total) total.style.display = "none";

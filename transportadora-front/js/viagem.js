@@ -165,19 +165,6 @@ function linhaViagem(a) {
   return tr;
 }
 
-// sugestões do filtro: quem já tem viagem lançada, sem repetir e em ordem alfabética
-function sugerirResponsaveis(viagens) {
-  const lista = document.getElementById("listaResponsaveis");
-  if (!lista) return;
-  const nomes = [...new Set(viagens.map(v => (v.responsavel?.nome || "").trim()).filter(Boolean))];
-  nomes.sort((a, b) => a.localeCompare(b, "pt-BR"));
-  lista.replaceChildren(...nomes.map(nome => {
-    const opcao = document.createElement("option");
-    opcao.value = nome;
-    return opcao;
-  }));
-}
-
 async function filtrarViagensPorData(event) {
   if (event) event.preventDefault();
 
@@ -350,7 +337,9 @@ async function carregarViagensLista() {
     const viagem = await response.json();
     tabela.innerHTML = ""; 
 
-    sugerirResponsaveis(viagem);
+    sugerirNoFiltro("filtroResponsavel", viagem.map(v => v.responsavel?.nome));
+    sugerirNoFiltro("filtroMotorista", viagem.map(v => v.motorista?.nome));
+    sugerirNoFiltro("filtroPlaca", viagem.map(v => v.veiculo?.placa));
 
     // lista completa: esconde o faturamento (só aparece ao filtrar por data)
     const fat = document.getElementById("faturamentoViagens");

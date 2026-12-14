@@ -132,6 +132,19 @@ class ViagemApiTest extends IntegracaoBase {
     }
 
     @Test
+    void nomeCompletoDoResponsavelNaoMisturaComQuemTemONomeParecido() {
+        int pedro = criarEObterId("/usuario", "{\"nome\":\"PEDRO \"}"); // há cadastros com espaço sobrando
+        int pedroTadeu = criarEObterId("/usuario", "{\"nome\":\"PEDRO TADEU\"}");
+        criarEObterId("/viagem", trocarResponsavel(viagem("06/11/2026", itamar, caminhao, "10"), pedro));
+        criarEObterId("/viagem", trocarResponsavel(viagem("07/11/2026", itamar, caminhao, "10"), pedroTadeu));
+        String filtro = "/viagem/filtro?inicio=2026-11-01&fim=2026-11-30&responsavel=";
+
+        assertThat(buscar(filtro + "pedro").findValuesAsText("dataEmbarque")).containsExactly("06/11/2026");
+        assertThat(buscar(filtro + "PEDRO TADEU").findValuesAsText("dataEmbarque")).containsExactly("07/11/2026");
+        assertThat(buscar(filtro + "pedr").findValuesAsText("dataEmbarque")).containsExactly("06/11/2026", "07/11/2026");
+    }
+
+    @Test
     void viagemSemResponsavelContinuaNoFiltroQuandoNaoSeEscolheUm() {
         int id = criar("05/11/2026");
         banco.update("update viagem set responsavel = null where id = ?", id);

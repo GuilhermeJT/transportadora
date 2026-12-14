@@ -190,8 +190,8 @@ test.describe("filtro por responsável", () => {
   });
 
   test("sugere cada responsável das viagens uma vez, em ordem", async ({ page }) => {
-    const nomes = () => page.locator("#listaResponsaveis option").evaluateAll(os => os.map(o => o.value));
-    expect(await nomes()).toEqual(["CAIMAN", "CLIENTE BOI GORDO"]);
+    await page.click("#filtroResponsavel");
+    await expect(page.getByRole("option")).toHaveText(["CAIMAN", "CLIENTE BOI GORDO"]);
   });
 });
 

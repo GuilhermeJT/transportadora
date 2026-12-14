@@ -11,13 +11,16 @@ import org.springframework.data.repository.query.Param;
 
 public interface ViagemRepository extends JpaRepository<Viagem, Integer> {
 
+    // responsável: nome completo traz só aquela pessoa (PEDRO não traz PEDRO TADEU); pedaço do nome traz todos que têm
     @Query("""
     SELECT v FROM Viagem v
     LEFT JOIN v.responsavel r
     WHERE v.dataEmbarque BETWEEN :inicio AND :fim
       AND (:motorista = '' OR LOWER(v.motorista.nome) LIKE LOWER(CONCAT('%', :motorista, '%')))
       AND (:placa = '' OR LOWER(v.veiculo.placa) LIKE LOWER(CONCAT('%', :placa, '%')))
-      AND (:responsavel = '' OR LOWER(r.nome) LIKE LOWER(CONCAT('%', :responsavel, '%')))
+      AND (:responsavel = '' OR LOWER(TRIM(r.nome)) = LOWER(:responsavel)
+           OR (LOWER(r.nome) LIKE LOWER(CONCAT('%', :responsavel, '%'))
+               AND NOT EXISTS (SELECT 1 FROM Pessoa p WHERE LOWER(TRIM(p.nome)) = LOWER(:responsavel))))
     ORDER BY v.dataEmbarque ASC
 """)
     List<Viagem> filtrar(@Param("inicio") LocalDate inicio,

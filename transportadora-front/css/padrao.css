@@ -41,14 +41,21 @@
 
 /* filtro */
 .lista-filtro {
-  display: grid;
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 14px;
   padding: 14px 16px;
   background: #fff;
   border: 1px solid var(--cor-borda);
   border-radius: 8px;
 }
-.lista-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; }
+/* datas com a largura da data; quem tem nome fica com o espaço que sobra.
+   campos, botões e downloads ficam numa linha só quando cabe */
+.lista-campos { display: contents; }
+.lista-campos > div { flex: 10 1 150px; max-width: 280px; }
+.lista-campos > div:has([type=date]) { flex: 0 1 160px; }
+.lista-campos > div:has(#filtroResponsavel) { flex: 20 1 190px; }
 .lista-campos label, .cad-form label { margin-bottom: 3px; font-size: .875rem; color: #43575b; }
 :is(.lista-filtro, .cad-form) :is(.form-control, .form-select, .form-check-input):focus {
   border-color: var(--cor-destaque);
@@ -56,6 +63,7 @@
 }
 .lista-filtro .form-check-input:checked { background-color: var(--cor-principal); border-color: var(--cor-principal); }
 .lista-botoes, .lista-baixar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lista-botoes { flex: 1 1 auto; }
 .lista-baixar { margin-left: auto; }
 .lista-baixar .form-check { margin-right: 8px; }
 
@@ -116,6 +124,13 @@
   .lista-tabela thead .lista-acoes { z-index: 3; }
 }
 
+@media (max-width: 575.98px) {
+  .lista-campos > div { max-width: none; }
+  .lista-campos > div:has([type=date]) { flex: 1 1 130px; }
+  .lista-baixar { width: 100%; }
+  .lista-baixar .form-check { width: 100%; }
+}
+
 /* no celular o responsável quebra linha para sobrar espaço para o resto */
 @media (max-width: 767.98px) {
   .lista-larga td:first-child:not([colspan]) { min-width: 120px; max-width: 120px; white-space: normal; overflow-wrap: anywhere; }
@@ -145,3 +160,34 @@
 /* campos de número sem as setinhas */
 .cad-form input[type=number] { appearance: textfield; -moz-appearance: textfield; }
 .cad-form input::-webkit-outer-spin-button, .cad-form input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+
+/* campo de escolha com busca (js/lista-busca.js): o select fica invisível atrás, guardando o id */
+.busca-caixa { position: relative; }
+.busca-caixa select { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.busca-caixa input { position: relative; text-overflow: ellipsis; }
+.busca-lista {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 300px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--cor-destaque);
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(11, 74, 85, .18);
+}
+.busca-lista.para-cima { top: auto; bottom: calc(100% + 4px); }
+/* no filtro o campo é estreito: a lista cresce para o nome caber numa linha */
+.lista-filtro .busca-lista { right: auto; width: max-content; min-width: 100%; max-width: 320px; }
+.busca-lista li { padding: 7px 10px; border-radius: 5px; line-height: 1.3; overflow-wrap: anywhere; cursor: pointer; }
+.busca-lista li:hover { background: var(--cor-fundo); }
+.busca-lista li[aria-selected=true] { font-weight: 700; color: var(--cor-principal); }
+.busca-lista li.ativa { background: var(--cor-principal); color: #fff; }
+.busca-lista li.busca-vazia { background: none; color: #43575b; cursor: default; }

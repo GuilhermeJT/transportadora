@@ -93,7 +93,7 @@ test.describe("formulários", () => {
           await page.goto(`/pages/${pasta}/${tipo}_${pasta}.html${tipo === "editar" ? `?id=${registro.id}` : ""}`);
           await telaPronta(page);
           if (tipo === "editar") await expect(page.locator("form input:not([type=date])").first()).not.toHaveValue("");
-          const campos = page.locator("form input, form select");
+          const campos = page.locator("form input, form select:not([aria-hidden])");
           expect(await campos.count()).toBeGreaterThan(0);
           const semNome = await campos.evaluateAll(cs => cs.filter(c => !c.labels.length || !c.labels[0].innerText.trim()).map(c => c.id));
           expect(semNome).toEqual([]);

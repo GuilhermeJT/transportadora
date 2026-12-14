@@ -89,6 +89,9 @@ async function carregarDespesaLista() {
     const despesa = await response.json();
     tabela.innerHTML = "";
 
+    sugerirNoFiltro("filtroMotorista", despesa.map(d => d.motorista?.nome));
+    sugerirNoFiltro("filtroPlaca", despesa.map(d => d.veiculo?.placa));
+
     // lista completa: esconde o total (só aparece ao filtrar por data)
     const total = document.getElementById("totalDespesas");
     if (total) total.style.display = "none";

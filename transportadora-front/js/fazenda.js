@@ -120,6 +120,7 @@ async function carregarFazendas(selectId) {
       const option = document.createElement("option");
       option.value = v.id; 
       option.textContent = v.nome_fazenda; 
+      option.dataset.detalhe = [v.municipio?.nome?.trim(), v.dono?.nome?.trim()].filter(Boolean).join(", "); // diferencia nomes repetidos
       select.appendChild(option);
     });
   } catch (error) {

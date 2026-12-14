@@ -44,6 +44,7 @@ async function carregarEmpresas(selectId) {
       const option = document.createElement("option");
       option.value = empresa.id;
       option.textContent = empresa.nomeEmpresa;
+      option.dataset.detalhe = empresa.cnpj ?? ""; // diferencia nomes repetidos
       select.appendChild(option);
     });
     select.value = escolhido;
