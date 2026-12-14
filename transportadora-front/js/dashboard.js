@@ -170,7 +170,7 @@ function trocarMes(deslocamento) {
 // ---------- imagem para compartilhar ----------
 window.gerarImagemFaturamento = async function () {
   if (!resumoAtual) {
-    alert("Os dados do mês ainda não foram carregados.");
+    avisar("Os dados do mês ainda não foram carregados.", "atencao");
     return;
   }
   const r = resumoAtual;
@@ -315,7 +315,7 @@ async function abrirRelatorioFaturamento() {
     faturamentoPorMes = [...mapa.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(e => e[1]);
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar os meses. Verifique se o sistema (backend) está rodando.");
+    avisar("Não foi possível carregar os meses. Verifique se o sistema (backend) está rodando.", "erro");
     return;
   }
 
@@ -338,7 +338,7 @@ function marcarTodosMeses(marcar) {
 window.gerarRelatorioFaturamento = async function () {
   const selecionados = [...document.querySelectorAll(".chk-mes:checked")].map(c => faturamentoPorMes[Number(c.value)]);
   if (selecionados.length === 0) {
-    alert("Marque pelo menos um mês.");
+    avisar("Marque pelo menos um mês.", "atencao");
     return;
   }
 

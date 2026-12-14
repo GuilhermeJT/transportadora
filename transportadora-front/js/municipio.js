@@ -13,10 +13,10 @@ async function cadastroMunicipio(event) {
   });
 
   if (response.ok) {
-    alert("Municipio cadastrado com sucesso!");
+    avisarNaProximaTela("Município cadastrado com sucesso!", "sucesso");
     window.location.href = "listar_municipio.html"; // redireciona para listagem
   } else {
-    alert("Erro ao cadastrar Municipio. Verifique os dados e tente novamente.");
+    avisar("Erro ao cadastrar município. Verifique os dados e tente novamente.", "erro");
   }
 }
 
@@ -43,7 +43,7 @@ async function carregarMunicipio() {
     document.getElementById("estado").value = municipio.estado;
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar o Município.");
+    avisar("Não foi possível carregar o município.", "erro");
   }
 }
 
@@ -68,14 +68,14 @@ async function updateMunicipio(event) {
     });
 
     if (response.ok) {
-      alert("Usuário atualizado com sucesso!");
+      avisarNaProximaTela("Município atualizado com sucesso!", "sucesso");
       window.location.href = "listar_municipio.html";
     } else {
-      alert("Erro ao editar Município. Verifique os dados e tente novamente.");
+      avisar("Erro ao editar município. Verifique os dados e tente novamente.", "erro");
     }
   } catch (error) {
     console.error("Erro:", error);
-    alert("Erro ao atualizar Município.");
+    avisar("Erro ao atualizar município.", "erro");
   }
 }
 
@@ -101,7 +101,7 @@ async function carregarMunicipios(selectId) {
     });
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar os municipios.");
+    avisar("Não foi possível carregar os municípios.", "erro");
   }
 }
 
@@ -143,13 +143,13 @@ async function carregarMunicipiosLista() {
     });
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar os municípios.");
+    avisar("Não foi possível carregar os municípios.", "erro");
   }
 }
 
 // 👉 funções expostas no objeto global
 window.deletarMunicipio = async function(id) {
-  if (!confirm("Tem certeza que deseja excluir este município?")) return;
+  if (!await confirmarExclusao("Municipio", id, "este município", ["Município", "Estado"])) return;
 
   try {
     const response = await fetch(`${API_URL_MUNICIPIO}/${id}`, {
@@ -157,14 +157,14 @@ window.deletarMunicipio = async function(id) {
     });
 
     if (response.ok) {
-      alert("município excluído com sucesso!");
+      avisar("Município excluído com sucesso!", "sucesso");
       carregarMunicipiosLista();
     } else {
-      alert("Erro ao excluir município.");
+      avisar("Erro ao excluir município. Veja se ainda está em uso.", "erro");
     }
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível excluir o município.");
+    avisar("Não foi possível excluir o município.", "erro");
   }
 };
 

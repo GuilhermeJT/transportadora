@@ -26,6 +26,6 @@ async function carregarCondicoes(selectId) {
 
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar as condições.");
+    avisar("Não foi possível carregar as condições.", "erro");
   }
 }

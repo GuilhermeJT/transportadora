@@ -18,10 +18,10 @@ async function cadastroFazenda(event) {
   });
 
   if (response.ok) {
-    alert("Fazenda cadastrada com sucesso!");
+    avisarNaProximaTela("Fazenda cadastrada com sucesso!", "sucesso");
     window.location.href = "listar_fazenda.html"; // redireciona para listagem
   } else {
-    alert("Erro ao cadastrar Fazenda. Verifique os dados e tente novamente.");
+    avisar("Erro ao cadastrar fazenda. Verifique os dados e tente novamente.", "erro");
   }
 }
 
@@ -51,7 +51,7 @@ async function carregarFazenda() {
     
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar o Fazenda.");
+    avisar("Não foi possível carregar a fazenda.", "erro");
   }
 }
 
@@ -88,14 +88,14 @@ async function updateFazenda(event) {
     });
 
     if (response.ok) {
-      alert("Fazenda atualizado com sucesso!");
+      avisarNaProximaTela("Fazenda atualizada com sucesso!", "sucesso");
       window.location.href = "listar_fazenda.html";
     } else {
-      alert("Erro ao editar Fazenda. Verifique os dados e tente novamente.");
+      avisar("Erro ao editar fazenda. Verifique os dados e tente novamente.", "erro");
     }
   } catch (error) {
     console.error("Erro:", error);
-    alert("Erro ao atualizar Fazenda.");
+    avisar("Erro ao atualizar fazenda.", "erro");
   }
 }
 
@@ -125,7 +125,7 @@ async function carregarFazendas(selectId) {
     });
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar as fazendas.");
+    avisar("Não foi possível carregar as fazendas.", "erro");
   }
 }
 
@@ -167,13 +167,13 @@ async function carregarFazendasLista() {
     });
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar as fazendas.");
+    avisar("Não foi possível carregar as fazendas.", "erro");
   }
 }
 
 // 👉 funções expostas no objeto global
 window.deletarFazenda = async function(id) {
-  if (!confirm("Tem certeza que deseja excluir esta fazenda?")) return;
+  if (!await confirmarExclusao("Fazenda", id, "esta fazenda", ["Nome", "Proprietário", "Município"])) return;
 
   try {
     const response = await fetch(`${API_URL_FAZENDA}/${id}`, {
@@ -181,14 +181,14 @@ window.deletarFazenda = async function(id) {
     });
 
     if (response.ok) {
-      alert("fazenda excluída com sucesso!");
+      avisar("Fazenda excluída com sucesso!", "sucesso");
       carregarFazendasLista();
     } else {
-      alert("Erro ao excluir fazenda.");
+      avisar("Erro ao excluir fazenda. Veja se ainda está em uso.", "erro");
     }
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível excluir a fazenda.");
+    avisar("Não foi possível excluir a fazenda.", "erro");
   }
 };
 

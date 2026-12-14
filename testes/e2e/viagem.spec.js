@@ -1,4 +1,4 @@
-const { test, expect } = require("./apoio/teste");
+const { test, excluir, expect } = require("./apoio/teste");
 const { baixar, lerPdf, lerExcel } = require("./apoio/arquivos");
 
 const LISTA = "/pages/viagem/listar_viagem.html";
@@ -24,7 +24,7 @@ test("cadastra uma viagem com km quebrado e ela aparece na lista", async ({ page
   await page.click("button[type=submit]");
 
   await expect(page).toHaveURL(/listar_viagem/);
-  expect(avisos[0]).toMatch(/sucesso/i);
+  await expect.poll(() => avisos[0]).toMatch(/sucesso/i);
   await expect(linhas(page)).toHaveCount(1);
   for (const texto of ["CLIENTE BOI GORDO", "ITAMAR", "HSI-0965", "SANTA FÉ", "BOA VISTA", "05/11/2026", "250,5", "2.555,00", "PENDENTE"]) {
     await expect(linhas(page).first()).toContainText(texto);
@@ -67,7 +67,7 @@ test("edita: abre tudo preenchido, muda o km e refaz o total", async ({ page, da
   await page.selectOption("#selectCondicao", { label: "PAGO" });
   await page.click("button[type=submit]");
   await expect(page).toHaveURL(/listar_viagem/);
-  expect(avisos.join()).toMatch(/atualizada com sucesso/);
+  await expect.poll(() => avisos.join()).toMatch(/atualizada com sucesso/);
 
   const salva = await dados.api("GET", `/viagem/${v.id}`);
   expect(salva.km).toBe(100.5);
@@ -112,10 +112,10 @@ test("exclui só a viagem escolhida", async ({ page, dados, avisos }) => {
   await dados.viagem({ dataEmbarque: "20/11/2026" });
   await page.goto(LISTA);
   await expect(linhas(page)).toHaveCount(2);
-  await linhas(page).filter({ hasText: "01/11/2026" }).getByRole("button", { name: "Excluir" }).click();
+  await excluir(linhas(page).filter({ hasText: "01/11/2026" }));
   await expect(linhas(page)).toHaveCount(1);
   await expect(linhas(page)).toContainText("20/11/2026");
-  expect(avisos[0]).toMatch(/Tem certeza/);
+  await expect.poll(() => avisos).toEqual(["Viagem excluída com sucesso!"]);
 });
 
 test("filtro por período soma o faturamento e limpar volta tudo", async ({ page, dados }) => {
@@ -144,11 +144,11 @@ test("filtro recusa período vazio ou invertido", async ({ page, avisos }) => {
   await page.goto(LISTA);
   await expect(linhas(page)).toContainText("Nenhuma viagem cadastrada");
   await page.click("#btnPdf");
-  expect(avisos.at(-1)).toMatch(/Selecione a data/);
+  await expect.poll(() => avisos.at(-1)).toMatch(/Selecione a data/);
   await page.fill("#dataInicio", "2026-11-30");
   await page.fill("#dataFim", "2026-11-01");
   await page.click("#btnFiltrar");
-  expect(avisos.at(-1)).toMatch(/não pode ser maior/);
+  await expect.poll(() => avisos.at(-1)).toMatch(/não pode ser maior/);
 });
 
 test.describe("filtro por responsável", () => {

@@ -77,10 +77,10 @@ async function cadastroAbastecimento(event) {
   });
 
   if (response.ok) {
-    alert("Abastecimento cadastrado com sucesso!");
+    avisarNaProximaTela("Abastecimento cadastrado com sucesso!", "sucesso");
     window.location.href = "listar_abastecimento.html"; 
   } else {
-    alert("Erro ao cadastrar Abastecimento. Verifique os dados e tente novamente.");
+    avisar("Erro ao cadastrar abastecimento. Verifique os dados e tente novamente.", "erro");
   }
 }
 
@@ -117,7 +117,7 @@ async function carregarAbastecimentoLista() {
     abastecimento.forEach(a => tabela.appendChild(linhaAbastecimento(a)));
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar os Abastecimentos.");
+    avisar("Não foi possível carregar os abastecimentos.", "erro");
   }
 }
 
@@ -133,11 +133,11 @@ async function filtrarAbastecimentoPorData(event) {
   const placa = document.getElementById("filtroPlaca").value.trim();
 
   if (!inicio || !fim) {
-    alert("Selecione a data de início e a data final para filtrar.");
+    avisar("Selecione a data de início e a data final para filtrar.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
   if (inicio > fim) {
-    alert("A data de início não pode ser maior que a data final.");
+    avisar("A data de início não pode ser maior que a data final.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
 
@@ -176,7 +176,7 @@ async function filtrarAbastecimentoPorData(event) {
     abastecimento.forEach(a => tabela.appendChild(linhaAbastecimento(a)));
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível filtrar os Abastecimentos.");
+    avisar("Não foi possível filtrar os abastecimentos.", "erro");
   }
 }
 
@@ -212,11 +212,11 @@ window.baixarPdfAbastecimento = async function () {
   const placa = document.getElementById("filtroPlaca").value.trim();
 
   if (!inicio || !fim) {
-    alert("Selecione a data de início e a data final para baixar o PDF.");
+    avisar("Selecione a data de início e a data final para baixar o PDF.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
   if (inicio > fim) {
-    alert("A data de início não pode ser maior que a data final.");
+    avisar("A data de início não pode ser maior que a data final.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
 
@@ -230,7 +230,7 @@ window.baixarPdfAbastecimento = async function () {
     const abastecimentos = await response.json();
 
     if (abastecimentos.length === 0) {
-      alert("Nenhum abastecimento no período informado.");
+      avisar("Nenhum abastecimento no período informado.", "atencao");
       return;
     }
 
@@ -415,7 +415,7 @@ window.baixarPdfAbastecimento = async function () {
 
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível gerar o PDF.");
+    avisar("Não foi possível gerar o PDF.", "erro");
   }
 };
 
@@ -426,11 +426,11 @@ window.baixarExcelAbastecimento = async function () {
   const placa = document.getElementById("filtroPlaca").value.trim();
 
   if (!inicio || !fim) {
-    alert("Selecione a data de início e a data final para baixar o Excel.");
+    avisar("Selecione a data de início e a data final para baixar o Excel.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
   if (inicio > fim) {
-    alert("A data de início não pode ser maior que a data final.");
+    avisar("A data de início não pode ser maior que a data final.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
 
@@ -444,7 +444,7 @@ window.baixarExcelAbastecimento = async function () {
     const abastecimentos = await response.json();
 
     if (abastecimentos.length === 0) {
-      alert("Nenhum abastecimento no período informado.");
+      avisar("Nenhum abastecimento no período informado.", "atencao");
       return;
     }
 
@@ -483,7 +483,7 @@ window.baixarExcelAbastecimento = async function () {
 
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível gerar o Excel.");
+    avisar("Não foi possível gerar o Excel.", "erro");
   }
 };
 
@@ -540,22 +540,22 @@ async function updateAbastecimento(event) {
     });
 
     if (response.ok) {
-      alert("Abastecimento atualizado com sucesso!");
+      avisarNaProximaTela("Abastecimento atualizado com sucesso!", "sucesso");
       window.location.href = "listar_abastecimento.html";
     } else {
       const errorText = await response.text();
       console.error("Erro backend:", errorText);
-      alert("Erro ao editar abastecimento: " + errorText);
+      avisar("Erro ao editar abastecimento. Verifique os dados e tente novamente.", "erro");
     }
   } catch (error) {
     console.error("Erro:", error);
-    alert("Erro ao atualizar abastecimento.");
+    avisar("Erro ao atualizar abastecimento.", "erro");
   }
 }
 
 // funções expostas no objeto global
 window.deletarAbastecimento = async function(id) {
-  if (!confirm("Tem certeza que deseja excluir este abastecimento?")) return;
+  if (!await confirmarExclusao("Abastecimento", id, "este abastecimento", ["Data", "Empresa", "Litros", "Total"])) return;
 
   try {
     const response = await fetch(`${API_URL_ABASTECIMENTO}/${id}`, {
@@ -563,14 +563,14 @@ window.deletarAbastecimento = async function(id) {
     });
 
     if (response.ok) {
-      alert("Abastecimento excluído com sucesso!");
+      avisar("Abastecimento excluído com sucesso!", "sucesso");
       carregarAbastecimentoLista();
     } else {
-      alert("Erro ao excluir abastecimento.");
+      avisar("Erro ao excluir abastecimento.", "erro");
     }
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível excluir o abastecimento.");
+    avisar("Não foi possível excluir o abastecimento.", "erro");
   }
 };
 
@@ -604,7 +604,7 @@ async function carregarAbastecimento() {
 
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar o abastecimento.");
+    avisar("Não foi possível carregar o abastecimento.", "erro");
   }
 }
 

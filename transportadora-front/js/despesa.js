@@ -70,10 +70,10 @@ async function cadastroDespesa(event) {
   });
 
   if (response.ok) {
-    alert("Despesa Cadastrada com Sucesso!");
+    avisarNaProximaTela("Despesa cadastrada com sucesso!", "sucesso");
     window.location.href = "listar_despesa.html";
   } else {
-    alert("Erro ao cadastrar Despesa. Verifique os dados e tente novamente.");
+    avisar("Erro ao cadastrar despesa. Verifique os dados e tente novamente.", "erro");
   }
 }
 
@@ -110,7 +110,7 @@ async function carregarDespesaLista() {
     despesa.forEach(a => tabela.appendChild(linhaDespesa(a)));
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar as despesas.");
+    avisar("Não foi possível carregar as despesas.", "erro");
   }
 }
 
@@ -127,11 +127,11 @@ async function filtrarDespesasPorData(event) {
   const placa = document.getElementById("filtroPlaca").value.trim();
 
   if (!inicio || !fim) {
-    alert("Selecione a data de início e a data final para filtrar.");
+    avisar("Selecione a data de início e a data final para filtrar.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
   if (inicio > fim) {
-    alert("A data de início não pode ser maior que a data final.");
+    avisar("A data de início não pode ser maior que a data final.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
 
@@ -171,7 +171,7 @@ async function filtrarDespesasPorData(event) {
     despesa.forEach(a => tabela.appendChild(linhaDespesa(a)));
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível filtrar as despesas.");
+    avisar("Não foi possível filtrar as despesas.", "erro");
   }
 }
 
@@ -208,11 +208,11 @@ window.baixarPdfDespesas = async function () {
   const placa = document.getElementById("filtroPlaca").value.trim();
 
   if (!inicio || !fim) {
-    alert("Selecione a data de início e a data final para baixar o PDF.");
+    avisar("Selecione a data de início e a data final para baixar o PDF.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
   if (inicio > fim) {
-    alert("A data de início não pode ser maior que a data final.");
+    avisar("A data de início não pode ser maior que a data final.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
 
@@ -227,7 +227,7 @@ window.baixarPdfDespesas = async function () {
     const despesas = await response.json();
 
     if (despesas.length === 0) {
-      alert("Nenhuma despesa no período informado.");
+      avisar("Nenhuma despesa no período informado.", "atencao");
       return;
     }
 
@@ -410,7 +410,7 @@ window.baixarPdfDespesas = async function () {
 
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível gerar o PDF.");
+    avisar("Não foi possível gerar o PDF.", "erro");
   }
 };
 
@@ -422,11 +422,11 @@ window.baixarExcelDespesas = async function () {
   const placa = document.getElementById("filtroPlaca").value.trim();
 
   if (!inicio || !fim) {
-    alert("Selecione a data de início e a data final para baixar o Excel.");
+    avisar("Selecione a data de início e a data final para baixar o Excel.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
   if (inicio > fim) {
-    alert("A data de início não pode ser maior que a data final.");
+    avisar("A data de início não pode ser maior que a data final.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
 
@@ -441,7 +441,7 @@ window.baixarExcelDespesas = async function () {
     const despesas = await response.json();
 
     if (despesas.length === 0) {
-      alert("Nenhuma despesa no período informado.");
+      avisar("Nenhuma despesa no período informado.", "atencao");
       return;
     }
 
@@ -478,7 +478,7 @@ window.baixarExcelDespesas = async function () {
 
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível gerar o Excel.");
+    avisar("Não foi possível gerar o Excel.", "erro");
   }
 };
 
@@ -518,7 +518,7 @@ async function carregarDespesa() {
 
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar a despesa.");
+    avisar("Não foi possível carregar a despesa.", "erro");
   }
 }
 
@@ -567,34 +567,34 @@ async function updateDespesa(event) {
     });
 
     if (response.ok) {
-      alert("Despesa atualizada com sucesso!");
+      avisarNaProximaTela("Despesa atualizada com sucesso!", "sucesso");
       window.location.href = "listar_despesa.html";
     } else {
       const errorText = await response.text();
       console.error("Erro backend:", errorText);
-      alert("Erro ao editar Despesa: " + errorText);
+      avisar("Erro ao editar despesa. Verifique os dados e tente novamente.", "erro");
     }
   } catch (error) {
     console.error("Erro:", error);
-    alert("Erro ao atualizar Despesa.");
+    avisar("Erro ao atualizar despesa.", "erro");
   }
 }
 
 window.deletarDespesa = async function (id) {
-  if (!confirm("Tem certeza que deseja excluir esta Despesa?")) return;
+  if (!await confirmarExclusao("Despesa", id, "esta despesa", ["Data", "Empresa", "Descrição", "Valor"])) return;
 
   try {
     const response = await fetch(`${API_URL_DESPESA}/${id}`, { method: "DELETE" });
 
     if (response.ok) {
-      alert("Despesa excluída com sucesso!");
+      avisar("Despesa excluída com sucesso!", "sucesso");
       carregarDespesaLista();
     } else {
-      alert("Erro ao excluir Despesa.");
+      avisar("Erro ao excluir despesa.", "erro");
     }
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível excluir a Despesa.");
+    avisar("Não foi possível excluir a despesa.", "erro");
   }
 };
 

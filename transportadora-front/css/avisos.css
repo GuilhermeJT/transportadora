@@ -1,0 +1,76 @@
+/* Avisos e janela de exclusão (js/avisos.js). Mesmas cores do sistema; o amarelo é o do selo PENDENTE. */
+#avisos {
+  position: fixed;
+  top: 14px;
+  left: 0;
+  right: 0;
+  z-index: 1100; /* por cima da janela do relatório */
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  pointer-events: none;
+}
+/* ao lado do menu */
+@media (min-width: 992px) { #avisos { left: 210px; } }
+
+/* com a janela do relatório aberta, o aviso vai para baixo, sem cobrir */
+.modal-open #avisos { top: auto; bottom: 24px; left: 0; }
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 560px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(11, 74, 85, .28);
+  font-weight: 600;
+  line-height: 1.35;
+  pointer-events: auto;
+  animation: aviso-entra .18s ease-out;
+}
+.aviso-sucesso { background: #0b4a55; color: #fff; }
+.aviso-erro { background: #b3261e; color: #fff; }
+.aviso-atencao { background: #ffd580; color: #3d2c00; }
+.aviso > .bi { font-size: 1.2rem; line-height: 1; }
+.aviso button {
+  flex: none;
+  margin-left: 4px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font-size: .85rem;
+  line-height: 1;
+}
+.aviso button:hover { background: rgba(255, 255, 255, .2); }
+.aviso-atencao button:hover { background: rgba(61, 44, 0, .12); }
+.aviso button:focus-visible { outline: 2px solid currentColor; }
+
+.confirmar {
+  width: min(440px, calc(100vw - 32px));
+  padding: 22px 24px;
+  border: 0;
+  border-radius: 10px;
+  color: #212529;
+  box-shadow: 0 20px 50px rgba(5, 34, 40, .4);
+  animation: aviso-entra .18s ease-out;
+}
+.confirmar::backdrop { background: rgba(5, 34, 40, .55); }
+.confirmar h2 { margin: 0 0 14px; font-size: 1.25rem; font-weight: 700; color: #0b4a55; }
+/* os dados do registro que vai ser apagado */
+.confirmar dl { margin: 0; padding: 10px 14px; border-radius: 8px; background: #e8f2f3; }
+.confirmar dl:empty { display: none; }
+.confirmar dl div { display: grid; grid-template-columns: 104px 1fr; gap: 10px; padding: 3px 0; }
+.confirmar dt { font-weight: 400; color: #43575b; }
+.confirmar dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.confirmar p { margin: 14px 0 18px; color: #43575b; }
+.confirmar form { display: flex; justify-content: flex-end; gap: 12px; }
+.btn-excluir { background: #b3261e; color: #fff; font-weight: 600; }
+.btn-excluir:hover, .btn-excluir:active { background: #8f1d17 !important; color: #fff !important; }
+.confirmar .btn:focus { outline: 3px solid #1a808c; outline-offset: 2px; box-shadow: none; }
+
+@keyframes aviso-entra { from { opacity: 0; transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .aviso, .confirmar { animation: none; } }

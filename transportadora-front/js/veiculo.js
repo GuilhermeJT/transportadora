@@ -14,10 +14,10 @@ async function cadastrarVeiculo(event) {
   });
 
   if (response.ok) {
-    alert("Veículo cadastrado com sucesso!");
+    avisarNaProximaTela("Veículo cadastrado com sucesso!", "sucesso");
     window.location.href = "listar_veiculo.html";
   } else {
-    alert("Erro ao cadastrar veículo. Verifique os dados e tente novamente.");
+    avisar("Erro ao cadastrar veículo. Verifique os dados e tente novamente.", "erro");
   }
 }
 
@@ -49,7 +49,7 @@ async function carregarVeiculo() {
 
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar o veículo.");
+    avisar("Não foi possível carregar o veículo.", "erro");
   }
 }
 
@@ -75,15 +75,15 @@ async function updateVeiculo(event) {
     });
 
     if (response.ok) {
-      alert("Veículo atualizado com sucesso!");
+      avisarNaProximaTela("Veículo atualizado com sucesso!", "sucesso");
       window.location.href = "listar_veiculo.html";
     } else {
-      alert("Erro ao editar veículo. Verifique os dados e tente novamente.");
+      avisar("Erro ao editar veículo. Verifique os dados e tente novamente.", "erro");
     }
 
   } catch (error) {
     console.error("Erro:", error);
-    alert("Erro ao atualizar veículo.");
+    avisar("Erro ao atualizar veículo.", "erro");
   }
 }
 
@@ -114,7 +114,7 @@ async function carregarVeiculos(selectId) {
 
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar os veículos.");
+    avisar("Não foi possível carregar os veículos.", "erro");
   }
 }
 
@@ -161,13 +161,13 @@ async function carregarVeiculosLista() {
 
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar os veículos.");
+    avisar("Não foi possível carregar os veículos.", "erro");
   }
 }
 
 // Excluir veículo
 async function deletarVeiculo(id) {
-  if (!confirm("Tem certeza que deseja excluir este veículo?")) return;
+  if (!await confirmarExclusao("Veiculo", id, "este veículo", ["Modelo", "Placa"])) return;
 
   try {
     const response = await fetch(`${API_URL_VEICULO}/${id}`, {
@@ -175,15 +175,15 @@ async function deletarVeiculo(id) {
     });
 
     if (response.ok) {
-      alert("Veículo excluído com sucesso!");
+      avisar("Veículo excluído com sucesso!", "sucesso");
       carregarVeiculosLista();
     } else {
-      alert("Erro ao excluir veículo.");
+      avisar("Erro ao excluir veículo. Veja se ainda está em uso.", "erro");
     }
 
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível excluir o veículo.");
+    avisar("Não foi possível excluir o veículo.", "erro");
   }
 }
 

@@ -13,10 +13,10 @@ async function cadastroEmpresa(event) {
   });
 
   if (response.ok) {
-    alert("Emrpesa cadastrado com sucesso!");
+    avisarNaProximaTela("Empresa cadastrada com sucesso!", "sucesso");
     window.location.href = "cadastro_empresa.html"; // redireciona para listagem
   } else {
-    alert("Erro ao cadastrar Empresa. Verifique os dados e tente novamente.");
+    avisar("Erro ao cadastrar empresa. Verifique os dados e tente novamente.", "erro");
   }
 }
 
@@ -51,7 +51,7 @@ async function carregarEmpresas(selectId) {
 
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar as empresas.");
+    avisar("Não foi possível carregar as empresas.", "erro");
   }
 }
 
@@ -87,14 +87,14 @@ async function updateEmpresa(event) {
     });
 
     if (response.ok) {
-      alert("Empresa atualizada com sucesso!");
+      avisarNaProximaTela("Empresa atualizada com sucesso!", "sucesso");
       window.location.href = "listar_empresa.html";
     } else {
-      alert("Erro ao editar Empresa. Verifique os dados e tente novamente.");
+      avisar("Erro ao editar empresa. Verifique os dados e tente novamente.", "erro");
     }
   } catch (error) {
     console.error("Erro:", error);
-    alert("Erro ao atualizar Empresa.");
+    avisar("Erro ao atualizar empresa.", "erro");
   }
 }
 
@@ -137,13 +137,13 @@ async function carregarEmpresasLista() {
     });
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar as empresas.");
+    avisar("Não foi possível carregar as empresas.", "erro");
   }
 }
 
 // Excluir veículo
 async function deletarEmpresa(id) {
-  if (!confirm("Tem certeza que deseja excluir esta empresa ?")) return;
+  if (!await confirmarExclusao("Empresa", id, "esta empresa", ["Empresa", "CNPJ"])) return;
 
   try {
     const response = await fetch(`${API_URL_EMPRESA}/${id}`, {
@@ -151,14 +151,14 @@ async function deletarEmpresa(id) {
     });
 
     if (response.ok) {
-      alert("Empresa excluída com sucesso!");
+      avisar("Empresa excluída com sucesso!", "sucesso");
       await carregarEmpresasLista();
     } else {
-      alert("Erro ao excluir empresa.");
+      avisar("Erro ao excluir empresa. Veja se ainda está em uso.", "erro");
     }
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível excluir a empresa.");
+    avisar("Não foi possível excluir a empresa.", "erro");
   }
 }
 
@@ -188,7 +188,7 @@ async function carregarEmpresa() {
     document.getElementById("nomeEmpresa").value = empresa.nomeEmpresa ?? "";
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar a empresa.");
+    avisar("Não foi possível carregar a empresa.", "erro");
   }
 }
 

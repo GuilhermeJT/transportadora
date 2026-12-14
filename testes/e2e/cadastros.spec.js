@@ -1,4 +1,4 @@
-const { test, expect } = require("./apoio/teste");
+const { test, excluir, expect } = require("./apoio/teste");
 
 const TELAS = [
   { pasta: "usuario", api: "/usuario", campos: { nome: "MARIA" }, edicao: ["nome", "MARIA SILVA"], tabela: "#tabelaUsuarios" },
@@ -25,7 +25,7 @@ for (const t of TELAS) {
 
     const linha = page.locator(`${t.tabela} tr`).filter({ hasText: novoValor });
     await expect(linha).toHaveCount(1);
-    await linha.getByRole("button", { name: "Excluir" }).click();
+    await excluir(linha);
     await expect(linha).toHaveCount(0);
     expect(await dados.api("GET", t.api)).toHaveLength(antes);
   });
@@ -66,7 +66,7 @@ test("editar fazenda não mistura com a pessoa que tem o mesmo número", async (
 test("cadastro em uso não é excluído e a tela avisa", async ({ page, dados, avisos }) => {
   await dados.viagem();
   await page.goto("/pages/veiculo/listar_veiculo.html");
-  await page.getByRole("button", { name: "Excluir" }).click();
+  await excluir(page.locator("#areaTabela tbody tr").first());
   await expect.poll(() => avisos.join()).toMatch(/Erro ao excluir/);
   expect(await dados.api("GET", "/veiculo")).toHaveLength(1);
 });

@@ -54,10 +54,10 @@ async function cadastroViagem(event) {
 
 
   if (response.ok) {
-    alert("Viagem cadastrada com sucesso!");
+    avisarNaProximaTela("Viagem cadastrada com sucesso!", "sucesso");
     window.location.href = "listar_viagem.html"; // redireciona para listagem
   } else {
-    alert("Erro ao cadastrar Viagem. Verifique os dados e tente novamente.");
+    avisar("Erro ao cadastrar viagem. Verifique os dados e tente novamente.", "erro");
   }
 }
 
@@ -107,7 +107,7 @@ async function carregarViagem() {
 
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar a Viagem.");
+    avisar("Não foi possível carregar a viagem.", "erro");
   }
 }
 
@@ -175,12 +175,12 @@ async function filtrarViagensPorData(event) {
   const fim = document.getElementById("dataFim").value;
 
   if (!inicio || !fim) {
-    alert("Selecione a data de início e a data final.");
+    avisar("Selecione a data de início e a data final.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
 
   if (inicio > fim) {
-    alert("A data de início não pode ser maior que a data final.");
+    avisar("A data de início não pode ser maior que a data final.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
 
@@ -218,7 +218,7 @@ async function filtrarViagensPorData(event) {
 
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível filtrar as Viagens.");
+    avisar("Não foi possível filtrar as viagens.", "erro");
   }
 }
 
@@ -286,16 +286,16 @@ async function updateViagem(event) {
     });
 
     if (response.ok) {
-      alert("Viagem atualizada com sucesso!");
+      avisarNaProximaTela("Viagem atualizada com sucesso!", "sucesso");
       window.location.href = "listar_viagem.html";
     } else {
       const errorText = await response.text();
       console.error("Erro backend:", errorText);
-      alert("Erro ao editar Viagem: " + errorText);
+      avisar("Erro ao editar viagem. Verifique os dados e tente novamente.", "erro");
     }
   } catch (error) {
     console.error("Erro:", error);
-    alert("Erro ao atualizar Viagem.");
+    avisar("Erro ao atualizar viagem.", "erro");
   }
 }
 
@@ -359,13 +359,13 @@ async function carregarViagensLista() {
     viagem.forEach(a => tabela.appendChild(linhaViagem(a)));
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar as Viagens.");
+    avisar("Não foi possível carregar as viagens.", "erro");
   }
 }
 
 // 👉 funções expostas no objeto global
 window.deletarViagem = async function(id) {
-  if (!confirm("Tem certeza que deseja excluir esta Viagem?")) return;
+  if (!await confirmarExclusao("Viagem", id, "esta viagem", ["Responsável", "Origem", "Destino", "Embarque", "Total"])) return;
 
   try {
     const response = await fetch(`${API_URL_VIAGEM}/${id}`, {
@@ -373,14 +373,14 @@ window.deletarViagem = async function(id) {
     });
 
     if (response.ok) {
-      alert("Viagem excluída com sucesso!");
+      avisar("Viagem excluída com sucesso!", "sucesso");
       carregarViagensLista();
     } else {
-      alert("Erro ao excluir Viagem.");
+      avisar("Erro ao excluir viagem.", "erro");
     }
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível excluir a viagem.");
+    avisar("Não foi possível excluir a viagem.", "erro");
   }
 };
 
@@ -429,11 +429,11 @@ window.baixarPdfViagens = async function () {
   const mostrarPagamento = !!(chkPagamento && chkPagamento.checked);
 
   if (!inicio || !fim) {
-    alert("Selecione a data de início e a data final para baixar o PDF.");
+    avisar("Selecione a data de início e a data final para baixar o PDF.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
   if (inicio > fim) {
-    alert("A data de início não pode ser maior que a data final.");
+    avisar("A data de início não pode ser maior que a data final.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
 
@@ -445,7 +445,7 @@ window.baixarPdfViagens = async function () {
 
     const viagens = await response.json();
     if (viagens.length === 0) {
-      alert("Nenhuma viagem no período informado.");
+      avisar("Nenhuma viagem no período informado.", "atencao");
       return;
     }
 
@@ -727,7 +727,7 @@ window.baixarPdfViagens = async function () {
 
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível gerar o PDF.");
+    avisar("Não foi possível gerar o PDF.", "erro");
   }
 };
 
@@ -737,11 +737,11 @@ window.baixarExcelViagens = async function () {
   const fim = document.getElementById("dataFim").value;
 
   if (!inicio || !fim) {
-    alert("Selecione a data de início e a data final para baixar o Excel.");
+    avisar("Selecione a data de início e a data final para baixar o Excel.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
   if (inicio > fim) {
-    alert("A data de início não pode ser maior que a data final.");
+    avisar("A data de início não pode ser maior que a data final.", "atencao", ["dataInicio", "dataFim"]);
     return;
   }
 
@@ -753,7 +753,7 @@ window.baixarExcelViagens = async function () {
 
     const viagens = await response.json();
     if (viagens.length === 0) {
-      alert("Nenhuma viagem no período informado.");
+      avisar("Nenhuma viagem no período informado.", "atencao");
       return;
     }
 
@@ -801,7 +801,7 @@ window.baixarExcelViagens = async function () {
 
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível gerar o Excel.");
+    avisar("Não foi possível gerar o Excel.", "erro");
   }
 };
 

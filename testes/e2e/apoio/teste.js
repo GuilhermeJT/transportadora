@@ -1,5 +1,5 @@
-// "test" já preparado: banco temporário limpo, cadastros básicos, avisos (alert/confirm) anotados
-// e falha automática se alguma tela der erro de JavaScript.
+// "test" já preparado: banco temporário limpo, cadastros básicos, avisos da tela anotados
+// e falha automática se alguma tela der erro de JavaScript ou abrir janela do navegador (alert/confirm).
 const base = require("@playwright/test");
 const { execFileSync } = require("node:child_process");
 const { PORTA_BACK } = require("./portas");
@@ -58,11 +58,16 @@ const test = base.test.extend({
     await use(d);
   }, { auto: true }],
 
-  // aceita todo alert/confirm e guarda o texto
+  // guarda o texto de cada aviso que aparece na tela (js/avisos.js)
   avisos: [async ({ page }, use) => {
-    const avisos = [];
-    page.on("dialog", async dialogo => { avisos.push(dialogo.message()); await dialogo.accept(); });
+    const avisos = [], doNavegador = [];
+    page.on("dialog", async dialogo => { doNavegador.push(dialogo.message()); await dialogo.accept(); });
+    await page.exposeFunction("anotarAviso", texto => { avisos.push(texto); });
+    await page.addInitScript(() => new MutationObserver(mudancas => {
+      for (const m of mudancas) for (const no of m.addedNodes) if (no.classList?.contains("aviso")) window.anotarAviso(no.textContent);
+    }).observe(document, { childList: true, subtree: true }));
     await use(avisos);
+    base.expect(doNavegador, "janelas do navegador (alert/confirm)").toEqual([]);
   }, { auto: true }],
 
   semErroDeJs: [async ({ page }, use) => {
@@ -87,4 +92,10 @@ async function telaPronta(page, comDados) {
   if (comDados) await base.expect(page.locator(comDados).first()).toBeVisible();
 }
 
-module.exports = { test, telaPronta, expect: base.expect };
+// clica em Excluir na linha e confirma na janela
+async function excluir(linha) {
+  await linha.getByRole("button", { name: "Excluir" }).click();
+  await linha.page().getByRole("dialog").getByRole("button", { name: "Excluir" }).click();
+}
+
+module.exports = { test, telaPronta, excluir, expect: base.expect };

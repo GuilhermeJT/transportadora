@@ -1,4 +1,4 @@
-const { test, expect } = require("./apoio/teste");
+const { test, excluir, expect } = require("./apoio/teste");
 
 const linhas = page => page.locator("#tabelaDespesa tr");
 
@@ -16,7 +16,7 @@ test("cadastra uma despesa e ela aparece na lista", async ({ page, avisos }) => 
   await page.click("button[type=submit]");
 
   await expect(page).toHaveURL(/listar_despesa/);
-  expect(avisos[0]).toMatch(/sucesso/i);
+  await expect.poll(() => avisos[0]).toMatch(/sucesso/i);
   for (const texto of ["05/11/2026", "HSI-0965", "ITAMAR", "TROCA DE ÓLEO", "POSTO TESTE", "77", "350,90", "PAGO"]) {
     await expect(linhas(page).first()).toContainText(texto);
   }
@@ -68,6 +68,6 @@ test("filtra por período, soma o total e exclui", async ({ page, dados }) => {
   await expect(linhas(page)).toHaveCount(2);
   await expect(page.locator("#totalDespesas")).toHaveText("Total: R$ 1.500,50");
 
-  await linhas(page).filter({ hasText: "01/11/2026" }).getByRole("button", { name: "Excluir" }).click();
+  await excluir(linhas(page).filter({ hasText: "01/11/2026" }));
   await expect.poll(async () => (await dados.api("GET", "/despesa")).length).toBe(2);
 });

@@ -1,4 +1,4 @@
-const { test, expect } = require("./apoio/teste");
+const { test, excluir, expect } = require("./apoio/teste");
 
 const linhas = page => page.locator("#tabelaAbastecimento tr");
 
@@ -17,7 +17,7 @@ test("cadastra sem informar o km", async ({ page, dados, avisos }) => {
   await page.click("button[type=submit]");
 
   await expect(page).toHaveURL(/listar_abastecimento/);
-  expect(avisos[0]).toMatch(/sucesso/i);
+  await expect.poll(() => avisos[0]).toMatch(/sucesso/i);
   const nova = linhas(page).filter({ hasText: "05/11/2026" });
   await expect(nova).toContainText("1.200,00");
   await expect(nova).not.toContainText("null");
@@ -81,6 +81,6 @@ test("filtra por período e placa, soma o total e exclui", async ({ page, dados 
 
   await page.click("#btnLimpar");
   await expect(linhas(page)).toHaveCount(3);
-  await linhas(page).filter({ hasText: "31/10/2026" }).getByRole("button", { name: "Excluir" }).click();
+  await excluir(linhas(page).filter({ hasText: "31/10/2026" }));
   await expect(linhas(page)).toHaveCount(2);
 });

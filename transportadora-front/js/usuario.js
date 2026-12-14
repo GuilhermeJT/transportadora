@@ -13,10 +13,10 @@ async function cadastrarUsuario(event) {
   });
 
   if (response.ok) {
-    alert("Usuário cadastrado com sucesso!");
+    avisarNaProximaTela("Usuário cadastrado com sucesso!", "sucesso");
     window.location.href = "listar_usuario.html"; // redireciona para listagem
   } else {
-    alert("Erro ao cadastrar usuário. Verifique os dados e tente novamente.");
+    avisar("Erro ao cadastrar usuário. Verifique os dados e tente novamente.", "erro");
   }
 }
 
@@ -43,7 +43,7 @@ async function carregarUsuario() {
     inputNome.value = usuario.nome;
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar o usuário.");
+    avisar("Não foi possível carregar o usuário.", "erro");
   }
 }
 
@@ -68,14 +68,14 @@ async function updateUsuario(event) {
     });
 
     if (response.ok) {
-      alert("Usuário atualizado com sucesso!");
+      avisarNaProximaTela("Usuário atualizado com sucesso!", "sucesso");
       window.location.href = "listar_usuario.html";
     } else {
-      alert("Erro ao editar usuário. Verifique os dados e tente novamente.");
+      avisar("Erro ao editar usuário. Verifique os dados e tente novamente.", "erro");
     }
   } catch (error) {
     console.error("Erro:", error);
-    alert("Erro ao atualizar usuário.");
+    avisar("Erro ao atualizar usuário.", "erro");
   }
 }
 
@@ -102,7 +102,7 @@ async function carregarDonos(selectId) {
     select.value = escolhido;
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar os donos.");
+    avisar("Não foi possível carregar os donos.", "erro");
   }
 }
 
@@ -142,13 +142,13 @@ async function carregarUsuariosLista() {
     });
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível carregar os usuários.");
+    avisar("Não foi possível carregar os usuários.", "erro");
   }
 }
 
 // 👉 funções expostas no objeto global
 window.deletarUsuario = async function(id) {
-  if (!confirm("Tem certeza que deseja excluir este usuário?")) return;
+  if (!await confirmarExclusao("Usuario", id, "este usuário", ["Nome"])) return;
 
   try {
     const response = await fetch(`${API_URL_USUARIO}/${id}`, {
@@ -156,14 +156,14 @@ window.deletarUsuario = async function(id) {
     });
 
     if (response.ok) {
-      alert("Usuário excluído com sucesso!");
+      avisar("Usuário excluído com sucesso!", "sucesso");
       carregarUsuariosLista();
     } else {
-      alert("Erro ao excluir usuário.");
+      avisar("Erro ao excluir usuário. Veja se ainda está em uso.", "erro");
     }
   } catch (error) {
     console.error("Erro:", error);
-    alert("Não foi possível excluir o usuário.");
+    avisar("Não foi possível excluir o usuário.", "erro");
   }
 };
 
