@@ -15,7 +15,8 @@ async function cadastroFazenda(event) {
       dono: { id: parseInt(donoId) },
       municipio: { id: parseInt(municipioId) }
     })
-  });
+  }).catch(() => null);
+  if (!response) return avisar(SEM_RESPOSTA_AO_SALVAR, "erro");
 
   if (response.ok) {
     avisarNaProximaTela("Fazenda cadastrada com sucesso!", "sucesso");
@@ -95,7 +96,7 @@ async function updateFazenda(event) {
     }
   } catch (error) {
     console.error("Erro:", error);
-    avisar("Erro ao atualizar fazenda.", "erro");
+    avisar(SEM_RESPOSTA_AO_SALVAR, "erro");
   }
 }
 

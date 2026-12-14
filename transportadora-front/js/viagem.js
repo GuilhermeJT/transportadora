@@ -50,7 +50,8 @@ async function cadastroViagem(event) {
       adiantamento,
       condicao: condicao ? { id: parseInt(condicao) } : null
     })
-  });
+  }).catch(() => null);
+  if (!response) return avisar(SEM_RESPOSTA_AO_SALVAR, "erro");
 
 
   if (response.ok) {
@@ -295,7 +296,7 @@ async function updateViagem(event) {
     }
   } catch (error) {
     console.error("Erro:", error);
-    avisar("Erro ao atualizar viagem.", "erro");
+    avisar(SEM_RESPOSTA_AO_SALVAR, "erro");
   }
 }
 

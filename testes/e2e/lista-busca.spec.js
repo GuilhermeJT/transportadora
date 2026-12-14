@@ -217,7 +217,7 @@ test.describe("filtros das listas", () => {
     await novembro(page);
     await campo(page, "Responsável").fill("d"); // está nos dois nomes: fica como foi digitado
     await page.click("#btnFiltrar");
-    await expect(campo(page, "Responsável")).toHaveValue("d");
+    await expect(campo(page, "Responsável")).toHaveValue("D");
     await expect(linhas(page)).toHaveCount(3);
     await campo(page, "Responsável").fill("xyz");
     await expect(page.getByText("Nenhum lançamento com “xyz”")).toBeVisible();

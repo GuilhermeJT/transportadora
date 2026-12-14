@@ -74,7 +74,8 @@ async function cadastroAbastecimento(event) {
         desconto,
         condicao: condicao ? { id: parseInt(condicao) } : null
         })
-  });
+  }).catch(() => null);
+  if (!response) return avisar(SEM_RESPOSTA_AO_SALVAR, "erro");
 
   if (response.ok) {
     avisarNaProximaTela("Abastecimento cadastrado com sucesso!", "sucesso");
@@ -549,7 +550,7 @@ async function updateAbastecimento(event) {
     }
   } catch (error) {
     console.error("Erro:", error);
-    avisar("Erro ao atualizar abastecimento.", "erro");
+    avisar(SEM_RESPOSTA_AO_SALVAR, "erro");
   }
 }
 
@@ -594,12 +595,12 @@ async function carregarAbastecimento() {
       document.getElementById("dataAbastecimento").value = `${partes[2]}-${partes[1]}-${partes[0]}`;
     }
     if (a.empresa) document.getElementById("selectEmpresa").value = a.empresa.id;
-    if (a.nf) document.getElementById("Nf").value = a.nf;
+    if (a.nf != null) document.getElementById("Nf").value = a.nf;
     if (a.veiculo) document.getElementById("selectVeiculo").value = a.veiculo.id;
     if (a.kmOdometro) document.getElementById("kmOdometro").value = a.kmOdometro;
     if (a.litros) document.getElementById("litros").value = a.litros;
     if (a.valorUni) document.getElementById("valorUni").value = a.valorUni;
-    if (a.desconto) document.getElementById("desconto").value = a.desconto;
+    if (a.desconto != null) document.getElementById("desconto").value = a.desconto;
     document.getElementById("selectCondicao").value = a.condicao?.id || "";
 
   } catch (error) {

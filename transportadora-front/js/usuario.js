@@ -10,7 +10,8 @@ async function cadastrarUsuario(event) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({nome})
-  });
+  }).catch(() => null);
+  if (!response) return avisar(SEM_RESPOSTA_AO_SALVAR, "erro");
 
   if (response.ok) {
     avisarNaProximaTela("Usuário cadastrado com sucesso!", "sucesso");
@@ -75,7 +76,7 @@ async function updateUsuario(event) {
     }
   } catch (error) {
     console.error("Erro:", error);
-    avisar("Erro ao atualizar usuário.", "erro");
+    avisar(SEM_RESPOSTA_AO_SALVAR, "erro");
   }
 }
 

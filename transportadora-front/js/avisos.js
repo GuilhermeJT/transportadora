@@ -4,10 +4,12 @@ const ICONES_AVISO = { sucesso: "bi-check-circle", erro: "bi-x-octagon", atencao
 const TEMPO_AVISO = { sucesso: 4000, atencao: 6000 }; // o de erro fica até fechar
 const NAO_CARREGOU = "Não foi possível carregar ";
 const SEM_RESPOSTA = "O sistema não respondeu. Veja se ele está ligado e atualize a página.";
+const SEM_RESPOSTA_AO_SALVAR = "O sistema não respondeu. Veja se ele está ligado e tente de novo.";
 
 // tipo: "sucesso", "erro" ou "atencao".
 // campos (opcional): ids na ordem da tela; o cursor vai para o primeiro vazio (ou para o primeiro)
 function avisar(texto, tipo, campos = []) {
+  liberarFormulario();
   const area = areaDeAvisos();
   const naTela = [...area.children];
   // várias listas falharam juntas: é o sistema que está fora, um aviso só resolve
@@ -92,6 +94,28 @@ function confirmarExclusao(tela, id, nome, colunas) {
     });
   });
 }
+
+// o backend explica alguns erros (409, ex.: placa repetida); nos outros vale o texto da tela
+async function mensagemDoErro(response, padrao) {
+  if (response.status !== 409) return padrao;
+  return (await response.json().catch(() => null))?.mensagem ?? padrao;
+}
+
+// Clicar duas vezes em Cadastrar não grava duas vezes: o formulário só envia de novo depois de um aviso de erro
+// (quando dá certo, a tela muda)
+function liberarFormulario() {
+  document.querySelectorAll("form[data-enviando]").forEach(f => delete f.dataset.enviando);
+}
+document.addEventListener("submit", e => {
+  if (!e.target.matches(".cad-form")) return;
+  if (e.target.dataset.enviando) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  } else {
+    e.target.dataset.enviando = "sim";
+  }
+}, true);
+window.addEventListener("pageshow", liberarFormulario); // botão Voltar do navegador
 
 // clicar em outro botão tira os avisos da tentativa anterior
 document.addEventListener("click", e => {

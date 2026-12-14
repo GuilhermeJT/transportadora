@@ -13,11 +13,14 @@ public interface AbastecimentoRepository extends JpaRepository<Abastecimento, In
 
     @Query("""
         SELECT a FROM Abastecimento a
+        LEFT JOIN a.veiculo ve
         WHERE a.data BETWEEN :inicio AND :fim
-          AND (:placa = '' OR LOWER(a.veiculo.placa) LIKE LOWER(CONCAT('%', :placa, '%')))
+          AND (:placa = '' OR LOWER(ve.placa) LIKE LOWER(CONCAT('%', :placa, '%')))
         ORDER BY a.data ASC
     """)
     List<Abastecimento> filtrar(@Param("inicio") LocalDate inicio,
                                 @Param("fim") LocalDate fim,
                                 @Param("placa") String placa);
+
+    boolean existsByVeiculoId(Integer veiculoId);
 }

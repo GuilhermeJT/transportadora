@@ -15,9 +15,11 @@ public interface ViagemRepository extends JpaRepository<Viagem, Integer> {
     @Query("""
     SELECT v FROM Viagem v
     LEFT JOIN v.responsavel r
+    LEFT JOIN v.motorista m
+    LEFT JOIN v.veiculo ve
     WHERE v.dataEmbarque BETWEEN :inicio AND :fim
-      AND (:motorista = '' OR LOWER(v.motorista.nome) LIKE LOWER(CONCAT('%', :motorista, '%')))
-      AND (:placa = '' OR LOWER(v.veiculo.placa) LIKE LOWER(CONCAT('%', :placa, '%')))
+      AND (:motorista = '' OR LOWER(m.nome) LIKE LOWER(CONCAT('%', :motorista, '%')))
+      AND (:placa = '' OR LOWER(ve.placa) LIKE LOWER(CONCAT('%', :placa, '%')))
       AND (:responsavel = '' OR LOWER(TRIM(r.nome)) = LOWER(:responsavel)
            OR (LOWER(r.nome) LIKE LOWER(CONCAT('%', :responsavel, '%'))
                AND NOT EXISTS (SELECT 1 FROM Pessoa p WHERE LOWER(TRIM(p.nome)) = LOWER(:responsavel))))
@@ -28,7 +30,6 @@ public interface ViagemRepository extends JpaRepository<Viagem, Integer> {
                          @Param("motorista") String motorista,
                          @Param("placa") String placa,
                          @Param("responsavel") String responsavel);
+
+    boolean existsByVeiculoId(Integer veiculoId);
 }
-
-
-

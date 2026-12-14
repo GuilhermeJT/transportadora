@@ -19,17 +19,17 @@
       <div class="cad-campos">
         <div>
           <label for="dataDespesa">Data</label>
-          <input type="date" id="dataDespesa" class="form-control">
+          <input type="date" id="dataDespesa" class="form-control" required>
         </div>
         <div>
           <label for="selectVeiculo">Veículo</label>
-          <select class="form-select" id="selectVeiculo">
+          <select class="form-select" id="selectVeiculo" required>
             <option value="">Selecione...</option>
           </select>
         </div>
         <div>
           <label for="selectMotorista">Motorista</label>
-          <select class="form-select" id="selectMotorista">
+          <select class="form-select" id="selectMotorista" required>
             <option value="">Selecione...</option>
           </select>
         </div>
@@ -39,7 +39,7 @@
         </div>
         <div>
           <label for="selectEmpresa">Empresa</label>
-          <select class="form-select" id="selectEmpresa">
+          <select class="form-select" id="selectEmpresa" required>
             <option value="">Selecione...</option>
           </select>
         </div>
@@ -56,7 +56,7 @@
         </div>
         <div>
           <label for="selectCondicao">Condição</label>
-          <select class="form-select" id="selectCondicao">
+          <select class="form-select" id="selectCondicao" required>
             <option value>Selecione...</option>
           </select>
         </div>
@@ -67,6 +67,7 @@
   </main>
 
   <script src="../../js/avisos.js"></script>
+  <script src="../../js/maiusculas.js"></script>
   <script src="../../js/lista-busca.js"></script>
   <script src="../../js/despesa.js"></script>
   <script src="../../js/veiculo.js"></script>

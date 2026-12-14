@@ -43,7 +43,13 @@ test("cadastro incompleto avisa o erro e não grava", async ({ page, dados, avis
   await page.goto("/pages/viagem/cadastro_viagem.html");
   await page.waitForLoadState("networkidle");
   for (const campo of ["quantidadeAnimais", "kmPercorrido", "valorPorKm", "valorPedagios", "adiantamento"]) await page.fill(`#${campo}`, "1");
-  await page.click("button[type=submit]"); // sem datas nem motorista
+  await page.click("button[type=submit]"); // sem datas nem motorista: a própria tela já barra
+  await expect(page.locator(".cad-form[data-enviando]")).toHaveCount(0);
+  expect(await dados.api("GET", "/viagem")).toEqual([]);
+
+  // e se mesmo assim chegar incompleto no sistema, ele recusa e a tela avisa
+  await page.locator(".cad-form").evaluate(f => { f.noValidate = true; });
+  await page.click("button[type=submit]");
   await expect.poll(() => avisos.join()).toMatch(/Erro ao cadastrar/);
   await expect(page).toHaveURL(/cadastro_viagem/);
   expect(await dados.api("GET", "/viagem")).toEqual([]);

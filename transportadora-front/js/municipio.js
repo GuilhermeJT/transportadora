@@ -10,7 +10,8 @@ async function cadastroMunicipio(event) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ nome, estado })
-  });
+  }).catch(() => null);
+  if (!response) return avisar(SEM_RESPOSTA_AO_SALVAR, "erro");
 
   if (response.ok) {
     avisarNaProximaTela("Município cadastrado com sucesso!", "sucesso");
@@ -75,7 +76,7 @@ async function updateMunicipio(event) {
     }
   } catch (error) {
     console.error("Erro:", error);
-    avisar("Erro ao atualizar município.", "erro");
+    avisar(SEM_RESPOSTA_AO_SALVAR, "erro");
   }
 }
 

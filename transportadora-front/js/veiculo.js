@@ -1,4 +1,5 @@
 const API_URL_VEICULO = "http://localhost:8080/veiculo";
+const TIPOS_VEICULO = { CAMINHAO: "Caminhão", CARRETA: "Carreta" };
 
 // Cadastrar veículo
 async function cadastrarVeiculo(event) {
@@ -6,18 +7,20 @@ async function cadastrarVeiculo(event) {
 
   const modelo = document.getElementById("modelo").value;
   const placa = document.getElementById("placa").value;
+  const tipo = document.getElementById("tipo").value;
 
   const response = await fetch(API_URL_VEICULO, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ modelo, placa })
-  });
+    body: JSON.stringify({ modelo, placa, tipo })
+  }).catch(() => null);
+  if (!response) return avisar(SEM_RESPOSTA_AO_SALVAR, "erro");
 
   if (response.ok) {
     avisarNaProximaTela("Veículo cadastrado com sucesso!", "sucesso");
     window.location.href = "listar_veiculo.html";
   } else {
-    avisar("Erro ao cadastrar veículo. Verifique os dados e tente novamente.", "erro");
+    avisar(await mensagemDoErro(response, "Erro ao cadastrar veículo. Verifique os dados e tente novamente."), "erro");
   }
 }
 
@@ -46,6 +49,7 @@ async function carregarVeiculo() {
 
     document.getElementById("modelo").value = veiculo.modelo;
     document.getElementById("placa").value = veiculo.placa;
+    document.getElementById("tipo").value = veiculo.tipo ?? "";
 
   } catch (error) {
     console.error("Erro:", error);
@@ -61,11 +65,13 @@ async function updateVeiculo(event) {
 
   const modelo = document.getElementById("modelo").value;
   const placa = document.getElementById("placa").value;
+  const tipo = document.getElementById("tipo").value;
 
   const payload = {};
 
   if (modelo) payload.modelo = modelo;
   if (placa) payload.placa = placa;
+  if (tipo) payload.tipo = tipo;
 
   try {
     const response = await fetch(`${API_URL_VEICULO}/${id}`, {
@@ -78,17 +84,20 @@ async function updateVeiculo(event) {
       avisarNaProximaTela("Veículo atualizado com sucesso!", "sucesso");
       window.location.href = "listar_veiculo.html";
     } else {
-      avisar("Erro ao editar veículo. Verifique os dados e tente novamente.", "erro");
+      avisar(await mensagemDoErro(response, "Erro ao editar veículo. Verifique os dados e tente novamente."), "erro");
     }
 
   } catch (error) {
     console.error("Erro:", error);
-    avisar("Erro ao atualizar veículo.", "erro");
+    avisar(SEM_RESPOSTA_AO_SALVAR, "erro");
   }
 }
 
-// Carregar veículos em um select
+// Carregar veículos em um select.
+// A carreta só aparece nas despesas: frete e abastecimento são do caminhão
 async function carregarVeiculos(selectId) {
+  const soCaminhao = !document.getElementById("valorDespesa");
+
   try {
     const response = await fetch(API_URL_VEICULO);
 
@@ -103,7 +112,7 @@ async function carregarVeiculos(selectId) {
 
     select.innerHTML = '<option value="">Selecione...</option>';
 
-    veiculos.forEach(v => {
+    veiculos.filter(v => !soCaminhao || v.tipo !== "CARRETA").forEach(v => {
       const option = document.createElement("option");
 
       option.value = v.id;
@@ -138,7 +147,7 @@ async function carregarVeiculosLista() {
     if (veiculos.length === 0) {
       tabela.innerHTML = `
         <tr>
-          <td colspan="4" class="text-center text-muted">
+          <td colspan="5" class="text-center text-muted">
             Nenhum veículo cadastrado.
           </td>
         </tr>
@@ -153,6 +162,7 @@ async function carregarVeiculosLista() {
         <td>${v.id}</td>
         <td>${v.modelo}</td>
         <td>${v.placa}</td>
+        <td>${TIPOS_VEICULO[v.tipo] ?? ""}</td>
         ${acoesDaLista("Veiculo", v.id)}
       `;
 
@@ -167,7 +177,7 @@ async function carregarVeiculosLista() {
 
 // Excluir veículo
 async function deletarVeiculo(id) {
-  if (!await confirmarExclusao("Veiculo", id, "este veículo", ["Modelo", "Placa"])) return;
+  if (!await confirmarExclusao("Veiculo", id, "este veículo", ["Modelo", "Placa", "Tipo"])) return;
 
   try {
     const response = await fetch(`${API_URL_VEICULO}/${id}`, {

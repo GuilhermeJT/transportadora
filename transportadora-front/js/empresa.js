@@ -10,7 +10,8 @@ async function cadastroEmpresa(event) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ cnpj, nomeEmpresa})
-  });
+  }).catch(() => null);
+  if (!response) return avisar(SEM_RESPOSTA_AO_SALVAR, "erro");
 
   if (response.ok) {
     avisarNaProximaTela("Empresa cadastrada com sucesso!", "sucesso");
@@ -94,7 +95,7 @@ async function updateEmpresa(event) {
     }
   } catch (error) {
     console.error("Erro:", error);
-    avisar("Erro ao atualizar empresa.", "erro");
+    avisar(SEM_RESPOSTA_AO_SALVAR, "erro");
   }
 }
 

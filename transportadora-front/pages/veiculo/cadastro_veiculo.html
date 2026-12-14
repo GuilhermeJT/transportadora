@@ -12,7 +12,7 @@
 <body>
   <header id="menu-container"></header>
 
-  <main class="cad-pagina cad-pequeno">
+  <main class="cad-pagina">
     <h1 class="tela-titulo">Cadastrar veículo</h1>
 
     <form class="cad-form" onsubmit="cadastrarVeiculo(event)">
@@ -25,6 +25,14 @@
           <label for="placa">Placa</label>
           <input type="text" id="placa" class="form-control" placeholder="Digite a placa" required>
         </div>
+        <div>
+          <label for="tipo">Tipo</label>
+          <select class="form-select" id="tipo" required>
+            <option value>Selecione...</option>
+            <option value="CAMINHAO">Caminhão</option>
+            <option value="CARRETA">Carreta</option>
+          </select>
+        </div>
       </div>
 
       <button type="submit" class="btn btn-principal">Cadastrar</button>
@@ -32,6 +40,8 @@
   </main>
 
   <script src="../../js/avisos.js"></script>
+  <script src="../../js/maiusculas.js"></script>
+  <script src="../../js/lista-busca.js"></script>
   <script src="../../js/veiculo.js"></script>
   <script src="../../js/menu.js"></script>
 </body>

@@ -207,6 +207,8 @@ function criarListaBusca(origem) {
     return campo.sugerir([]);
   }
 
+  campo.required = select.required; // quem avisa que falta é o campo visível
+  select.required = false;
   select.tabIndex = -1;
   select.setAttribute("aria-hidden", "true");
   // quando a tela preenche select.value ou recarrega as opções, o campo acompanha

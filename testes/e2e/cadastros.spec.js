@@ -2,9 +2,9 @@ const { test, excluir, expect } = require("./apoio/teste");
 
 const TELAS = [
   { pasta: "usuario", api: "/usuario", campos: { nome: "MARIA" }, edicao: ["nome", "MARIA SILVA"], tabela: "#tabelaUsuarios" },
-  { pasta: "veiculo", api: "/veiculo", campos: { modelo: "SCANIA", placa: "XYZ-9999" }, edicao: ["modelo", "SCANIA R450"], tabela: "#tabelaVeiculos" },
+  { pasta: "veiculo", api: "/veiculo", campos: { modelo: "SCANIA", placa: "XYZ-9999" }, escolhas: { tipo: "CAMINHAO" }, edicao: ["modelo", "SCANIA R450"], tabela: "#tabelaVeiculos" },
   { pasta: "empresa", api: "/empresa", campos: { cnpj: "22222222222222", nomeEmpresa: "OFICINA" }, edicao: ["nomeEmpresa", "OFICINA CENTRAL"], tabela: "#tabelaEmpresas" },
-  { pasta: "municipio", api: "/municipio", campos: { nome: "Aquidauana", estado: "MS" }, edicao: ["nome", "Miranda"], tabela: "#tabelaMunicipios" }
+  { pasta: "municipio", api: "/municipio", campos: { nome: "AQUIDAUANA", estado: "MS" }, edicao: ["nome", "MIRANDA"], tabela: "#tabelaMunicipios" }
 ];
 
 for (const t of TELAS) {
@@ -12,6 +12,7 @@ for (const t of TELAS) {
     const antes = (await dados.api("GET", t.api)).length;
     await page.goto(`/pages/${t.pasta}/cadastro_${t.pasta}.html`);
     for (const [campo, valor] of Object.entries(t.campos)) await page.fill(`#${campo}`, valor);
+    for (const [campo, valor] of Object.entries(t.escolhas ?? {})) await page.selectOption(`#${campo}`, valor);
     await page.click("button[type=submit]");
     await expect.poll(() => avisos.join()).toMatch(/sucesso/);
 

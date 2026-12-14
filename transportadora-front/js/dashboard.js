@@ -148,15 +148,22 @@ async function carregarDashboard() {
   cards.classList.add("dash-carregando");
   mostrarErroDash("");
 
+  const [ano, mes] = [anoSelecionado, mesSelecionado];
+  const trocouDeMes = () => ano !== anoSelecionado || mes !== mesSelecionado; // a resposta chegou atrasada
+  resumoAtual = null;
+
   try {
-    resumoAtual = await calcularResumoDoMes(anoSelecionado, mesSelecionado);
+    const resumo = await calcularResumoDoMes(ano, mes);
+    if (trocouDeMes()) return;
+    resumoAtual = resumo;
     mostrarResumo(resumoAtual);
   } catch (error) {
+    if (trocouDeMes()) return;
     console.error("Erro:", error);
     resumoAtual = null;
     mostrarErroDash("Não foi possível carregar os dados do dashboard. Verifique se o sistema (backend) está rodando.");
   } finally {
-    cards.classList.remove("dash-carregando");
+    if (!trocouDeMes()) cards.classList.remove("dash-carregando");
   }
 }
 

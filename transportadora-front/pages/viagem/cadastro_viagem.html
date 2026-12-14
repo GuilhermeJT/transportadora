@@ -19,37 +19,37 @@
       <div class="cad-campos">
         <div>
           <label for="selectResponsavel">Responsável</label>
-          <select class="form-select" id="selectResponsavel">
+          <select class="form-select" id="selectResponsavel" required>
             <option value>Selecione...</option>
           </select>
         </div>
         <div>
           <label for="selectTransportadora">Transportadora</label>
-          <select class="form-select" id="selectTransportadora">
+          <select class="form-select" id="selectTransportadora" required>
             <option value>Selecione...</option>
           </select>
         </div>
         <div>
           <label for="selectMotorista">Motorista</label>
-          <select class="form-select" id="selectMotorista">
+          <select class="form-select" id="selectMotorista" required>
             <option value>Selecione...</option>
           </select>
         </div>
         <div>
           <label for="selectVeiculo">Veículo</label>
-          <select class="form-select" id="selectVeiculo">
+          <select class="form-select" id="selectVeiculo" required>
             <option value>Selecione...</option>
           </select>
         </div>
         <div>
           <label for="selectOrigem">Origem</label>
-          <select class="form-select" id="selectOrigem">
+          <select class="form-select" id="selectOrigem" required>
             <option value>Selecione...</option>
           </select>
         </div>
         <div>
           <label for="selectDestino">Destino</label>
-          <select class="form-select" id="selectDestino">
+          <select class="form-select" id="selectDestino" required>
             <option value>Selecione...</option>
           </select>
         </div>
@@ -59,16 +59,16 @@
         </div>
         <div>
           <label for="dataViagem">Data de embarque</label>
-          <input type="date" id="dataViagem" class="form-control">
+          <input type="date" id="dataViagem" class="form-control" required>
         </div>
         <div>
           <label for="dataDesembarque">Data de desembarque</label>
-          <input type="date" id="dataDesembarque" class="form-control">
+          <input type="date" id="dataDesembarque" class="form-control" required>
         </div>
         <div>
           <label for="kmPercorrido">Km percorrido</label>
           <div class="input-group">
-            <input type="number" id="kmPercorrido" class="form-control" placeholder="Ex: 250" min="0" step="0.1" required>
+            <input type="number" id="kmPercorrido" class="form-control" placeholder="Ex: 250" min="0" step="0.01" required>
             <span class="input-group-text">km</span>
           </div>
         </div>
@@ -83,19 +83,19 @@
           <label for="valorPedagios">Pedágios</label>
           <div class="input-group">
             <span class="input-group-text">R$</span>
-            <input type="number" id="valorPedagios" class="form-control" placeholder="Ex: 100" min="0" step="0.1" required>
+            <input type="number" id="valorPedagios" class="form-control" placeholder="Ex: 100" min="0" step="0.01" required>
           </div>
         </div>
         <div>
           <label for="adiantamento">Adiantamento</label>
           <div class="input-group">
             <span class="input-group-text">R$</span>
-            <input type="number" id="adiantamento" class="form-control" placeholder="Ex: 100" min="0" step="0.1" required>
+            <input type="number" id="adiantamento" class="form-control" placeholder="Ex: 100" min="0" step="0.01" required>
           </div>
         </div>
         <div>
           <label for="selectCondicao">Condição</label>
-          <select class="form-select" id="selectCondicao">
+          <select class="form-select" id="selectCondicao" required>
             <option value>Selecione...</option>
           </select>
         </div>
@@ -106,6 +106,7 @@
   </main>
 
   <script src="../../js/avisos.js"></script>
+  <script src="../../js/maiusculas.js"></script>
   <script src="../../js/lista-busca.js"></script>
   <script src="../../js/usuario.js"></script>
   <script src="../../js/municipio.js"></script>

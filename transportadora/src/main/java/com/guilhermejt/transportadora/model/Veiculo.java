@@ -21,8 +21,12 @@ public class Veiculo {
     @Column(name = "modelo")
     private String modelo;
 
-    @Column(name = "placa")
+    @Column(name = "placa", unique = true)
     private String placa;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo")
+    private TipoVeiculo tipo;
 
 
 }

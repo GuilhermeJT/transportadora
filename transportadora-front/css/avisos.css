@@ -74,3 +74,6 @@
 
 @keyframes aviso-entra { from { opacity: 0; transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) { .aviso, .confirmar { animation: none; } }
+
+/* salvando: o botão espera a resposta */
+form[data-enviando] [type=submit] { opacity: .6; pointer-events: none; }
